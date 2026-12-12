@@ -38,6 +38,11 @@ data class City(
         "cs" -> cs.ifEmpty { name }
         else -> name
     }
+
+    @Volatile private var foldedNames: Array<String>? = null
+
+    /** The four names as a search compares them. Folded once and kept: folding is the costly part of a search. */
+    fun folded(): Array<String> = foldedNames ?: arrayOf(Geo.fold(name), Geo.fold(ascii), Geo.fold(ja), Geo.fold(cs)).also { foldedNames = it }
 }
 
 object Geo {
@@ -68,20 +73,28 @@ object Geo {
     }
 
     /** Lower case, without accents: what a search compares. */
-    fun fold(text: String): String =
-        Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    fun fold(text: String): String {
+        val lower = text.trim().lowercase()
+        // Plain ASCII has no accents to take off.
+        if (lower.all { it.code < 0x80 }) return lower
+        return Normalizer.normalize(lower, Normalizer.Form.NFD).replace(MARKS, "")
+    }
+
+    private val MARKS = Regex("\\p{Mn}+")
 
     /**
      * The cities whose name in any of the three languages starts with [query], then those that
-     * contain it; within each, the largest first. At most [limit].
+     * contain it; within each, the largest first. At most [limit]. [wanted] is asked along the way;
+     * once it says no, the search stops and what it returns is of no use.
      */
-    fun search(cities: List<City>, query: String, limit: Int = 60): List<City> {
+    fun search(cities: List<City>, query: String, limit: Int = 60, wanted: () -> Boolean = { true }): List<City> {
         val q = fold(query)
         if (q.isEmpty()) return cities.take(limit)
         val starts = ArrayList<City>()
         val contains = ArrayList<City>()
-        for (c in cities) {
-            val names = arrayOf(fold(c.name), fold(c.ascii), fold(c.ja), fold(c.cs))
+        for ((i, c) in cities.withIndex()) {
+            if (i and 0x3FF == 0 && !wanted()) return emptyList()
+            val names = c.folded()
             when {
                 names.any { it.isNotEmpty() && it.startsWith(q) } -> starts.add(c)
                 names.any { it.contains(q) } -> if (contains.size < limit) contains.add(c)

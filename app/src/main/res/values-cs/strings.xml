@@ -360,6 +360,7 @@
     <string name="world_d_country">Země</string>
     <string name="world_d_tzdata">Data časových pásem</string>
     <string name="world_remove">Odebrat</string>
+    <string name="world_remove_clock">Odebrat hodiny</string>
     <string name="world_location_looking">Zjišťuje se poloha tohoto zařízení…</string>
     <string name="world_location_failed">Polohu se nepodařilo zjistit.</string>
     <string name="world_search_hint">Město nebo země</string>

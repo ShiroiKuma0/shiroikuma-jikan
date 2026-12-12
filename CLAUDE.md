@@ -27,7 +27,7 @@ starting a stage. It is delivered in six stages; `CHANGELOG-shiroikuma.md` says 
 ## Version and build
 
 - `gradle.properties` holds `APP_VERSION` (ours; it changes only when 白い熊 authorises it,
-  never with a stage of the plan — every build up to and including the first release is `0.0.0`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
+  never with a stage of the plan — it is `0.0.1` since 2026-12-12; the first release was `0.0.0+031`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
   `APP_VERSION` rises) and `FORK_VERSION_CODE` (a plain number, one higher per build, never reset).
 - Build, sign, copy to `~/tmp` and raise the counters:
   `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew buildFork < /dev/null`

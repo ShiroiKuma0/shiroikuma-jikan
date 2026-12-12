@@ -360,6 +360,7 @@
     <string name="world_d_country">国</string>
     <string name="world_d_tzdata">時間帯データ</string>
     <string name="world_remove">削除</string>
+    <string name="world_remove_clock">時計を削除</string>
     <string name="world_location_looking">この端末の位置を調べています…</string>
     <string name="world_location_failed">位置が分かりませんでした。</string>
     <string name="world_search_hint">都市名または国名</string>

@@ -1,5 +1,18 @@
 # 白い熊 時間 — changelog
 
+## 0.0.1+000 — 2026-12-12
+
+### 白い熊 時間
+
+- World clock, list: a long press on a row that is let go where it was lifted opens a menu with
+  one item, “Remove clock”. A long press followed by a drag still moves the row among the others.
+  (First built as 0.0.0+032.)
+- +001: the globe of the launcher icon is larger — 66 dp across instead of 57.5, the whole safe
+  zone of an adaptive icon.
+- +002: adding a city: the search no longer runs in the UI on every letter. It runs beside it, a
+  new letter drops the search before it, and the names are prepared for comparing only once —
+  typing stays fast.
+
 ## 0.0.0+031 — 2026-12-12
 
 ### 白い熊 時間

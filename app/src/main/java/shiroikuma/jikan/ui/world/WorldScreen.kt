@@ -90,7 +90,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import shiroikuma.jikan.R
 import shiroikuma.jikan.astro.Sun
 import shiroikuma.jikan.geo.City
@@ -216,7 +219,7 @@ private fun ViewChip(label: String, icon: ImageVector, chosen: Boolean, onClick:
 
 /**
  * The rows. A drag sideways on a row moves the shared moment; a pinch changes the rows' height; a tap on a row opens the city; a long press
- * lifts a row, which then moves up and down among the others.
+ * lifts a row, which then moves up and down among the others — let go where it was lifted, it opens the row's menu instead.
  */
 @Composable
 private fun WorldList(clocks: List<Clock>, at: Long, onScrub: (Long) -> Unit, modifier: Modifier = Modifier, onOpen: (Clock) -> Unit) {
@@ -225,6 +228,7 @@ private fun WorldList(clocks: List<Clock>, at: Long, onScrub: (Long) -> Unit, mo
     var pointerY by remember { mutableStateOf(0f) }
     var grabY by remember { mutableStateOf(0f) }
     var slotY by remember { mutableStateOf(0f) }
+    var menu by remember { mutableStateOf<Clock?>(null) }
     val bounds = remember { HashMap<Clock, Rect>() }
     LaunchedEffect(clocks) { if (dragging == null) order = clocks }
 
@@ -274,18 +278,26 @@ private fun WorldList(clocks: List<Clock>, at: Long, onScrub: (Long) -> Unit, mo
                                     grabY = held.position.y
                                     pointerY = top + held.position.y
                                     dragging = clock
+                                    var moved = false
                                     drag(held.id) { change ->
+                                        if ((change.position - held.position).getDistance() > viewConfiguration.touchSlop) moved = true
                                         pointerY += change.positionChange().y
                                         change.consume()
                                         order = reordered(order, clock, pointerY, bounds)
                                     }
                                     dragging = null
-                                    WorldStore.store(order)
+                                    if (moved) WorldStore.store(order) else menu = clock
                                 }
                             }
                         }
                         .graphicsLayer { if (lifted) { translationY = pointerY - grabY - slotY; scaleX = 1.02f; scaleY = 1.02f } },
-                ) { BandRow(clock, at) }
+                ) {
+                    BandRow(clock, at)
+                    SkMenu(menu == clock, onDismiss = { menu = null }) {
+                        SkMenuItem(stringResource(R.string.world_remove_clock), { menu = null; WorldStore.store(clocks.filter { it != clock }) },
+                            icon = Icons.Rounded.Delete, destructive = true)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(24.dp))
@@ -422,8 +434,14 @@ private fun AddDialog(clocks: List<Clock>, onDismiss: () -> Unit) {
     var cities by remember { mutableStateOf<List<City>?>(null) }
     var manual by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { cities = GeoData.cities(context) }
-    val found = remember(cities, query) { cities?.let { Geo.search(it, query, 40) } }
-    val now = Instant.now()
+    // The search runs beside the UI, and a new letter drops the search of the one before it; until an answer is in, the last one stays.
+    var results by remember { mutableStateOf<List<City>?>(null) }
+    LaunchedEffect(cities, query) {
+        val all = cities ?: return@LaunchedEffect
+        results = withContext(Dispatchers.Default) { Geo.search(all, query, 40) { isActive } }
+    }
+    val found = results
+    val now = remember { Instant.now() }
 
     fun add(clock: Clock) { WorldStore.store(clocks + clock); onDismiss() }
 

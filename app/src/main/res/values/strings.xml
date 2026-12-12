@@ -365,6 +365,7 @@
     <string name="world_d_country">Country</string>
     <string name="world_d_tzdata">Time zone data</string>
     <string name="world_remove">Remove</string>
+    <string name="world_remove_clock">Remove clock</string>
     <string name="world_location_looking">Looking for this device’s location…</string>
     <string name="world_location_failed">The location could not be found.</string>
     <string name="world_search_hint">City or country</string>
