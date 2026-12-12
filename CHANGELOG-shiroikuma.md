@@ -1,8 +1,14 @@
 # 白い熊 時間 — changelog
 
-## Unreleased
+## 0.0.0+031 — 2026-12-12
 
-### Stage 6 — 道具 (0.0.0+021)
+### 白い熊 時間
+
+The first release. Everything below is new.
+
+- The project is set up: Kotlin, Jetpack Compose, one module, signed release builds through `buildFork`.
+
+#### Stage 6 — 道具 (0.0.0+021)
 
 - New tab 道具 with three tools.
 - Time converter: a date and a time at one place of the world clock, shown at every other.
@@ -85,7 +91,7 @@
   copy of +026 to +030 is deleted at the next start. Colours and language stay there for the
   alarm. A countdown reached before the first unlock is announced after it.
 
-### Stage 5 — 暦 (0.0.0+019)
+#### Stage 5 — 暦 (0.0.0+019)
 
 - New tab 暦: a month of the Western calendar, weeks from Sunday; each day with its day of 旧暦
   (the month where one begins), its 六曜, and the 節気 that begins on it; holidays and Sundays in
@@ -104,7 +110,7 @@
   Japanese Wikipedia; the list of all 248 年号 from 大化 to 令和, by period, with reading and
   years (from the Japanese Wikipedia's list, CC BY-SA).
 
-### Stage 4 — 和時計, 太陽と月, 時報 (0.0.0+017)
+#### Stage 4 — 和時計, 太陽と月, 時報 (0.0.0+017)
 
 - New tab 和時計: the unequal hours of the Edo period at a chosen place. Dawn and dusk are the
   sun 7°21′40″ below the horizon; the day and the night have six parts each. A dial of 24 hours
@@ -126,7 +132,7 @@
 - +018: the words on “Stop” and “Snooze” are measured exactly as they are drawn, so that no
   word is broken.
 
-### Stage 3 — アラーム, ストップウォッチ, values for widgets (0.0.0+007)
+#### Stage 3 — アラーム, ストップウォッチ, values for widgets (0.0.0+007)
 
 - アラーム tab: alarms with a time, days of the week, a name, a sound and vibration; what rings
   next and in how long; snooze and stop from the notification and from a screen over the lock
@@ -166,7 +172,7 @@
   白い熊 自由作業盤 opens it.
 - +008: a long press on the cog of the tab bar opens the UI page, as a tap does.
 
-### Stage 2 — 世界時間 (0.0.0+001)
+#### Stage 2 — 世界時間 (0.0.0+001)
 
 - A new first tab, 世界時間, with three views that share one moment: the list, the flat map and
   the globe. Dragging a band sideways moves the moment up to twelve hours either way; a pill
@@ -211,7 +217,7 @@
   shared moment, on the map and the globe it moves them).
 - Location permissions (coarse and fine), asked only when the device's location is chosen.
 
-### Stage 1 — the shell (0.0.0+000)
+#### Stage 1 — the shell (0.0.0+000)
 
 - The app itself: 白い熊 時間, `shiroikuma.jikan`, Kotlin and Jetpack Compose, signed with its own key.
 - The launcher icon: the globe in black and yellow, the zone of Japan filled, the other zones and
@@ -230,6 +236,3 @@
 - Bedside mode: a tap gives a clock the whole screen, dimmed, kept on, wandering against burn-in.
 - A screensaver showing either clock.
 - The Japanese text formats for time, duration and date (`jtext`), with unit tests.
-
-### 白い熊 時間
-- The project is set up: Kotlin, Jetpack Compose, one module, signed release builds through `buildFork`.
