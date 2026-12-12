@@ -1,0 +1,17 @@
+Data shipped in app/src/main/assets/geo
+
+cities.bin       GeoNames (cities15000, alternateNamesV2), https://www.geonames.org
+                 Creative Commons Attribution 4.0
+zones_*.bin      timezone-boundary-builder 2026f, simplified
+                 https://github.com/evansiroky/timezone-boundary-builder
+                 (c) OpenStreetMap contributors, Open Database Licence (ODbL) 1.0
+land_*.bin       Natural Earth, https://www.naturalearthdata.com — public domain
+
+Data shipped elsewhere in the app
+
+holidays_jp.tsv  1970–2050: holiday-jp/holiday_jp, https://github.com/holiday-jp/holiday_jp — MIT
+                 1955–1969: Cabinet Office of Japan (内閣府), 国民の祝日 syukujitsu.csv
+eras_jp.tsv      list of 年号 after the Japanese Wikipedia, 元号一覧 (日本) — CC BY-SA 4.0
+七十二候          readings after 国立天文台 暦Wiki; Japanese meanings after the Japanese Wikipedia, 七十二候,
+                 English ones after the English Wikipedia, Japanese calendar — CC BY-SA 4.0
+十二直            Japanese meanings after the Japanese Wikipedia, 十二直 — CC BY-SA 4.0
