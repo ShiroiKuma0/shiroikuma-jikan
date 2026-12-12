@@ -1,10 +1,10 @@
 # 白い熊 時間 — changelog
 
-## 0.0.1+000 — 2026-12-12
+## 0.0.1+002 — 2026-12-12
 
 ### 白い熊 時間
 
-- World clock, list: a long press on a row that is let go where it was lifted opens a menu with
+- +000: world clock, list: a long press on a row that is let go where it was lifted opens a menu with
   one item, “Remove clock”. A long press followed by a drag still moves the row among the others.
   (First built as 0.0.0+032.)
 - +001: the globe of the launcher icon is larger — 66 dp across instead of 57.5, the whole safe

@@ -10,7 +10,7 @@ An Android app of its own, not a fork: a world clock with daylight bands, a map 
 
 App id `shiroikuma.jikan`. English, 日本語 and Čeština, all complete.
 
-**📥 Latest release: [`0.0.0+031`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
+**📥 Latest release: [`0.0.1+002`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
 
 </div>
 
