@@ -166,7 +166,7 @@ fun SkUiScreen(onBack: () -> Unit, onOpenAppSettings: (() -> Unit)?) {
         },
         PageSection("wadokei", R.string.sk_ui_sec_wadokei, Icons.Rounded.Brightness4, SkRole.SEC_FRAME, preview = { shiroikuma.jikan.ui.sky.WadokeiPreview() }) { shiroikuma.jikan.ui.sky.WadokeiSettings(); GroupSection(SkGroup.WADOKEI) },
         PageSection("sky", R.string.sk_ui_sec_sky, Icons.Rounded.NightsStay, SkRole.SEC_WORDS, preview = { shiroikuma.jikan.ui.sky.SkyPreview() }) { GroupSection(SkGroup.SKY) },
-        PageSection("koyomi", R.string.sk_ui_sec_koyomi, Icons.Rounded.CalendarMonth, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.koyomi.KoyomiPreview() }) { GroupSection(SkGroup.KOYOMI) },
+        PageSection("koyomi", R.string.sk_ui_sec_koyomi, Icons.Rounded.CalendarMonth, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.koyomi.KoyomiPreview() }) { shiroikuma.jikan.ui.koyomi.KoyomiSettings(); GroupSection(SkGroup.KOYOMI) },
         PageSection("alarm", R.string.sk_ui_sec_alarm, Icons.Rounded.Alarm, SkRole.SEC_CONTROLS, preview = { shiroikuma.jikan.alarm.AlarmPreview() }) { shiroikuma.jikan.alarm.AlarmSettings(); GroupSection(SkGroup.ALARM) },
         PageSection("tools", R.string.sk_ui_sec_tools, Icons.Rounded.Handyman, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.tools.ToolsPreview() }) { GroupSection(SkGroup.TOOLS) },
         PageSection("widget", R.string.sk_ui_sec_widget, Icons.Rounded.Widgets, SkRole.SEC_REACH, preview = { shiroikuma.jikan.widget.WidgetPreview() }) { GroupSection(SkGroup.WIDGET) },

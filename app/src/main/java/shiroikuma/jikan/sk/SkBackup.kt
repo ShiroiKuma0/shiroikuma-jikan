@@ -35,6 +35,8 @@ object SkBackup {
     /** A font file larger than this is not restored, and neither is a JSON entry larger than [JSON_LIMIT]. */
     private const val FONT_LIMIT = 40 * 1024 * 1024
     private const val JSON_LIMIT = 4 * 1024 * 1024
+    /** The downloaded Sumō calendar: part of the app's own state, in an entry of its own beside "app.json". */
+    private const val SUMO_ENTRY = "sumo.tsv"
 
     /** A tickable part of the backup. [id] names its entry in the ZIP. */
     enum class Cat(val id: String, @StringRes val label: Int, val onByDefault: Boolean = true) {
@@ -113,7 +115,12 @@ object SkBackup {
             ordered.forEach { cat ->
                 when (cat) {
                     Cat.UI -> zip.json(cat.entry, SkUi.toJson())
-                    Cat.APP -> zip.json(cat.entry, prefsToJson(context, SkUi.APP_PREFS))
+                    Cat.APP -> {
+                        zip.json(cat.entry, prefsToJson(context, SkUi.APP_PREFS))
+                        shiroikuma.jikan.ui.koyomi.SumoStore.exported(context)?.let { rows ->
+                            zip.putNextEntry(ZipEntry(SUMO_ENTRY)); zip.write(rows.toByteArray()); zip.closeEntry()
+                        }
+                    }
                     Cat.FONTS -> SkFonts.dir(context).listFiles().orEmpty().filter { it.isFile && !it.name.endsWith(".part") }.sortedBy { it.name }.forEach { font ->
                         zip.putNextEntry(ZipEntry("fonts/${font.name}"))
                         font.inputStream().use { it.copyTo(zip) }
@@ -165,7 +172,9 @@ object SkBackup {
     // ------------------------------------------------------------------ reading
 
     /** The entry [zip] stands at, up to [JSON_LIMIT]: a file is not trusted to be the size it should be. */
-    private fun readJson(zip: ZipInputStream): JSONObject {
+    private fun readJson(zip: ZipInputStream): JSONObject = JSONObject(readText(zip))
+
+    private fun readText(zip: ZipInputStream): String {
         val bytes = ByteArrayOutputStream()
         val buffer = ByteArray(65536)
         while (true) {
@@ -174,7 +183,7 @@ object SkBackup {
             require(bytes.size() + n <= JSON_LIMIT) { "entry too large" }
             bytes.write(buffer, 0, n)
         }
-        return JSONObject(bytes.toString(Charsets.UTF_8.name()))
+        return bytes.toString(Charsets.UTF_8.name())
     }
 
     /**
@@ -186,6 +195,7 @@ object SkBackup {
         var ui: JSONObject? = null
         var app: JSONObject? = null
         var fonts = false
+        var sumo: String? = null
         var known = false
         ZipInputStream(input).use { zip ->
             while (true) {
@@ -196,6 +206,7 @@ object SkBackup {
                     known = true
                     continue
                 }
+                if (entry.name == SUMO_ENTRY) { if (Cat.APP in categories) sumo = readText(zip); continue }
                 val cat = Cat.ofEntry(entry.name) ?: continue
                 if (cat !in categories || entry.isDirectory) continue
                 when (cat) {
@@ -228,13 +239,14 @@ object SkBackup {
             }
         }
         require(known) { "not a backup of this app" }
-        return Pending(ui, app, fonts)
+        return Pending(ui, app, fonts, sumo)
     }
 
     /** A backup read and checked, to be applied on the main thread. */
-    class Pending(private val ui: JSONObject?, private val app: JSONObject?, private val fonts: Boolean) {
+    class Pending(private val ui: JSONObject?, private val app: JSONObject?, private val fonts: Boolean, private val sumo: String? = null) {
         fun apply(context: Context): Restored {
             app?.let { prefsFromJson(context, SkUi.APP_PREFS, it) }
+            if (app != null && sumo != null) shiroikuma.jikan.ui.koyomi.SumoStore.restore(context, sumo)
             SkUi.init(context)
             ui?.let { SkUi.fromJson(it); SkLanguage.applyStored(context) }
             if (fonts) SkUi.fontsChanged()

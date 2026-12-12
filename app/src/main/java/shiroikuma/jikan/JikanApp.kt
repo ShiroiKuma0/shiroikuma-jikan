@@ -26,6 +26,7 @@ class JikanApp : Application() {
         runCatching { shiroikuma.jikan.diag.DiagNote.update(this) }
         runCatching { shiroikuma.jikan.chime.Chime.schedule(this) }
         shiroikuma.jikan.ui.tools.CountdownNote.schedule(this)
+        runCatching { shiroikuma.jikan.ui.koyomi.SumoStore.load(this) }
         shiroikuma.jikan.widget.KoyomiWidget.updateAll(this)
     }
 }

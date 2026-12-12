@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Brightness2
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Event
@@ -33,6 +36,8 @@ import androidx.compose.foundation.lazy.items
 import shiroikuma.jikan.sk.SkDialog
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.SportsKabaddi
+import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.Text
@@ -64,17 +69,57 @@ import shiroikuma.jikan.jtext.JapaneseText
 import shiroikuma.jikan.koyomi.Holidays
 import shiroikuma.jikan.koyomi.Jiten
 import shiroikuma.jikan.koyomi.Koyomi
+import shiroikuma.jikan.koyomi.Sumo
+import shiroikuma.jikan.sk.ActionRow
 import shiroikuma.jikan.sk.SkPill
+import shiroikuma.jikan.sk.SkToast
 import shiroikuma.jikan.sk.SkRole
 import shiroikuma.jikan.sk.SkSize
 import shiroikuma.jikan.sk.SkUi
+import shiroikuma.jikan.sk.ToggleRow
 import shiroikuma.jikan.sk.ValueRow
+import shiroikuma.jikan.ui.AppState
+import shiroikuma.jikan.ui.ChoiceRow
 import shiroikuma.jikan.ui.appLocale
 import shiroikuma.jikan.ui.headingFamily
 import shiroikuma.jikan.ui.rememberSecondTick
 
 /** What one square of the month shows; worked out once per month. */
-private class Cell(val date: LocalDate, val kyureki: Koyomi.Kyureki, val sekki: Int, val holiday: String?)
+private class Cell(val date: LocalDate, val kyureki: Koyomi.Kyureki, val sekki: Int, val holiday: String?, val sumo: List<Sumo.Event> = Sumo.on(date))
+
+/** The day a week begins with: 0 is Monday, 1 is Sunday. */
+const val KOYOMI_WEEK_START = "koyomi_week_start"
+/** Whether 大相撲 is shown in the month and under the chosen day. */
+const val KOYOMI_SUMO = "koyomi_sumo"
+
+internal fun weekStart(): DayOfWeek = if (AppState.int(KOYOMI_WEEK_START, 0) == 1) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
+
+/** The rows of the UI page's "Calendar" section that are not colours or measures. */
+@Composable
+fun KoyomiSettings() {
+    ChoiceRow(R.string.koyomi_week_start, listOf(R.string.koyomi_week_monday, R.string.koyomi_week_sunday), AppState.int(KOYOMI_WEEK_START, 0), Icons.Rounded.ViewWeek, level = 1) { AppState.set(KOYOMI_WEEK_START, it) }
+    ToggleRow(stringResource(R.string.koyomi_sumo), AppState.bool(KOYOMI_SUMO, true), description = stringResource(R.string.koyomi_sumo_note), icon = Icons.Rounded.SportsKabaddi) { AppState.set(KOYOMI_SUMO, it) }
+    val locale = appLocale()
+    val updated = AppState.string(SumoStore.UPDATED).toLongOrNull()
+    val state = when {
+        SumoStore.busy -> stringResource(R.string.koyomi_sumo_busy)
+        updated != null -> stringResource(R.string.koyomi_sumo_updated, Instant.ofEpochMilli(updated).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)))
+        else -> stringResource(R.string.koyomi_sumo_never)
+    }
+    ActionRow(stringResource(R.string.koyomi_sumo_update), Icons.Rounded.CloudDownload, SkRole.ICON_CALL, description = stringResource(R.string.koyomi_sumo_update_note) + "\n" + state, enabled = !SumoStore.busy, onClick = rememberSumoUpdate())
+}
+
+/** What the two places that offer it do to update the Sumō calendar: download, and say in a toast how it ended. */
+@Composable
+internal fun rememberSumoUpdate(): () -> Unit {
+    val context = LocalContext.current
+    val done = stringResource(R.string.koyomi_sumo_done); val refused = stringResource(R.string.koyomi_sumo_refused); val failed = stringResource(R.string.koyomi_sumo_failed)
+    return {
+        SumoStore.update(context) { o ->
+            SkToast.show(when { o.pages > 0 -> done.format(o.rows, o.pages, o.months); o.refused -> refused; else -> failed.format(o.error.orEmpty()) }, long = true)
+        }
+    }
+}
 
 /**
  * 暦: a month of the Western calendar, each day with its day of 旧暦, its 六曜 and — where one
@@ -90,11 +135,15 @@ fun KoyomiScreen() {
     var month by remember { mutableStateOf(YearMonth.from(LocalDate.now())) }
     var chosen by remember { mutableStateOf(LocalDate.now()) }
     val table = remember { runCatching { Holidays.parse(context.assets.open("holidays_jp.tsv").bufferedReader().readText()) }.getOrDefault(emptyMap()) }
-    // Weeks begin on Sunday, as on a Japanese wall calendar.
-    val cells = remember(month) {
+    // Weeks begin on Monday, or on Sunday as on a Japanese wall calendar: set on the UI page.
+    val weekStart = weekStart()
+    val sumoOn = AppState.bool(KOYOMI_SUMO, true)
+    val sumoVersion = SumoStore.version
+    val cells = remember(month, weekStart, sumoVersion) {
         val first = month.atDay(1)
-        val start = first.minusDays((first.dayOfWeek.value % 7).toLong())
-        val weeks = if (start.plusDays(35).isAfter(month.atEndOfMonth())) 5 else 6
+        val lead = (first.dayOfWeek.value - weekStart.value + 7) % 7
+        val start = first.minusDays(lead.toLong())
+        val weeks = (lead + month.lengthOfMonth() + 6) / 7
         List(weeks * 7) { start.plusDays(it.toLong()) }.map { Cell(it, Koyomi.kyureki(it), Koyomi.sekkiOn(it.toEpochDay()), Holidays.on(it, table)) }
     }
     var nengo by remember { mutableStateOf(false) }
@@ -102,6 +151,8 @@ fun KoyomiScreen() {
     var jiten by remember { mutableStateOf<Pair<JitenList, Set<Int>>?>(null) }
     jiten?.let { (list, current) -> JitenDialog(list, current) { jiten = null } }
     if (nengo) NengoDialog { nengo = false }
+    var sumo by remember { mutableStateOf<List<Sumo.Event>?>(null) }
+    sumo?.let { SumoDialog(it) { sumo = null } }
     val family = headingFamily()
     val heading = SkUi.size(SkSize.HEADING_SIZE)
     val label = SkUi.size(SkSize.LABEL_SIZE)
@@ -127,7 +178,7 @@ fun KoyomiScreen() {
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
             for (i in 0 until 7) {
-                val day = DayOfWeek.of(if (i == 0) 7 else i)
+                val day = weekStart.plus(i.toLong())
                 Text(if (locale.language == "ja") JapaneseText.weekday(day).take(1) else day.getDisplayName(TextStyle.SHORT, locale), color = SkUi.color(dayRole(day, false)),
                     fontSize = label.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
             }
@@ -136,16 +187,16 @@ fun KoyomiScreen() {
             Row(Modifier.fillMaxWidth()) {
                 week.forEach { cell ->
                     val inMonth = YearMonth.from(cell.date) == month
-                    DayCell(cell, inMonth, cell.date == today, cell.date == chosen, Modifier.weight(1f)) { chosen = cell.date; if (!inMonth) month = YearMonth.from(cell.date) }
+                    DayCell(cell, inMonth, cell.date == today, cell.date == chosen, Modifier.weight(1f), sumoOn, { chosen = cell.date; sumo = cell.sumo }) { chosen = cell.date; if (!inMonth) month = YearMonth.from(cell.date) }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        DayPanel(chosen, table) { list, current -> jiten = list to current }
+        DayPanel(chosen, table, sumoOn, { sumo = listOf(it) }) { list, current -> jiten = list to current }
     }
 }
 
-private fun dayRole(day: DayOfWeek, holiday: Boolean): SkRole = when {
+internal fun dayRole(day: DayOfWeek, holiday: Boolean): SkRole = when {
     holiday || day == DayOfWeek.SUNDAY -> SkRole.KOYOMI_SUNDAY
     day == DayOfWeek.SATURDAY -> SkRole.KOYOMI_SATURDAY
     else -> SkRole.KOYOMI_DAY
@@ -153,7 +204,7 @@ private fun dayRole(day: DayOfWeek, holiday: Boolean): SkRole = when {
 
 /** Everything about one day, row by row. */
 @Composable
-private fun DayPanel(date: LocalDate, table: Map<LocalDate, String>, open: (JitenList, Set<Int>) -> Unit) {
+private fun DayPanel(date: LocalDate, table: Map<LocalDate, String>, sumoOn: Boolean, openSumo: (Sumo.Event) -> Unit, open: (JitenList, Set<Int>) -> Unit) {
     val locale = appLocale()
     val language = locale.language
     val day = date.toEpochDay()
@@ -165,6 +216,8 @@ private fun DayPanel(date: LocalDate, table: Map<LocalDate, String>, open: (Jite
         Spacer(Modifier.width(8.dp))
     }
     Holidays.on(date, table)?.let { ValueRow(stringResource(R.string.koyomi_holiday), Holidays.label(it, language), icon = Icons.Rounded.Flag, tint = SkRole.ICON_DELETE) }
+    val sumoVersion = SumoStore.version
+    if (sumoOn) remember(date, sumoVersion) { Sumo.on(date) }.forEach { event -> ValueRow(stringResource(R.string.koyomi_sumo_row), event.name(language) + "  ›", icon = Icons.Rounded.SportsKabaddi, tint = SkRole.ICON_CALL, onClick = { openSumo(event) }) }
     JapaneseText.imperialDate(date)?.let { ValueRow(stringResource(R.string.koyomi_wareki), it, icon = Icons.Rounded.Event) }
     ValueRow(stringResource(R.string.koyomi_kyureki), stringResource(if (k.leap) R.string.koyomi_kyureki_leap else R.string.koyomi_kyureki_value, k.year, k.month, k.day, Koyomi.MONTH_NAMES[k.month - 1]) + "  ›", icon = Icons.Rounded.Brightness2, tint = SkRole.ICON_CONTACT, onClick = { open(JitenList.MONTHS, setOf(k.month - 1)) })
     ValueRow(stringResource(R.string.koyomi_rokuyo), Koyomi.ROKUYO[Koyomi.rokuyo(k)] + "  ›", icon = Icons.Rounded.Casino, tint = SkRole.ICON_SHARE, onClick = { open(JitenList.ROKUYO, setOf(Koyomi.rokuyo(k))) })
@@ -209,9 +262,41 @@ private fun NengoDialog(onDismiss: () -> Unit) {
     }
 }
 
-/** One square of the month: the day, under it the 節気 that begins that day or else the day of 旧暦, and the 六曜. */
+/** What 大相撲 has on a day, one entry or several: each with its reading and its description; a long touch copies an entry. */
 @Composable
-private fun DayCell(cell: Cell, inMonth: Boolean, isToday: Boolean, isChosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun SumoDialog(events: List<Sumo.Event>, onDismiss: () -> Unit) {
+    val language = appLocale().language
+    val label = SkUi.size(SkSize.LABEL_SIZE)
+    val copy = shiroikuma.jikan.sk.rememberCopy()
+    val context = LocalContext.current
+    SkDialog(onDismiss = onDismiss, title = events.singleOrNull()?.name(language) ?: stringResource(R.string.koyomi_sumo_row), icon = Icons.Rounded.SportsKabaddi, iconTint = SkUi.color(SkRole.KOYOMI_SUMO),
+        buttons = { SkPill(stringResource(R.string.sk_close)) { onDismiss() } }) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+            events.forEachIndexed { i, event ->
+                val lines = event.description(language)
+                Column(Modifier.fillMaxWidth().combinedClickable(onLongClick = { copy(listOf(event.name(language), event.title).distinct().joinToString("\n") + "\n" + lines.joinToString("\n")) }) {}.padding(top = if (i > 0) 14.dp else 0.dp)) {
+                    if (events.size > 1) Text(event.name(language), color = SkUi.color(SkRole.KOYOMI_TITLE), fontSize = (label + 3).sp, fontWeight = FontWeight.Bold, fontFamily = headingFamily())
+                    // Under a translated name, the name as the old calendar of Sumō writes it.
+                    if (event.name(language) != event.title) Text(event.title, color = SkUi.color(SkRole.KOYOMI_SUMO), fontSize = (label + 1).sp, fontWeight = FontWeight.Bold)
+                    if (event.reading.isNotEmpty()) Text(event.reading, color = SkUi.color(SkRole.KOYOMI_READING), fontSize = (label - 2).sp)
+                    lines.forEachIndexed { n, line -> Text(line, color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = label.sp, fontWeight = if (n == 0) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.padding(top = 4.dp)) }
+                    // The page that tells more — the association's own, or the organiser's of a 巡業.
+                    if (event.link.startsWith("http")) SkPill(stringResource(R.string.koyomi_sumo_open), Modifier.padding(top = 8.dp), opens = true, icon = Icons.Rounded.OpenInBrowser) {
+                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(event.link)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One square of the month: the day, under it the 節気 that begins that day or else the day of 旧暦, and the 六曜;
+ * with [sumoOn] a last line for 大相撲, which opens its description when tapped.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun DayCell(cell: Cell, inMonth: Boolean, isToday: Boolean, isChosen: Boolean, modifier: Modifier, sumoOn: Boolean = false, onSumo: () -> Unit = {}, onClick: () -> Unit) {
     val family = headingFamily()
     val heading = SkUi.size(SkSize.HEADING_SIZE)
     val label = SkUi.size(SkSize.LABEL_SIZE)
@@ -230,17 +315,23 @@ private fun DayCell(cell: Cell, inMonth: Boolean, isToday: Boolean, isChosen: Bo
         if (cell.sekki >= 0) Text(Koyomi.SEKKI[cell.sekki], color = if (inMonth) SkUi.color(SkRole.KOYOMI_SEKKI) else small, fontSize = (label - 3).sp, fontWeight = FontWeight.Bold, maxLines = 1)
         else Text(if (k.day == 1) (if (k.leap) "閏" else "") + "${k.month}月" else k.day.toString(), color = small, fontSize = (label - 3).sp, fontWeight = if (k.day == 1) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
         Text(Koyomi.ROKUYO[Koyomi.rokuyo(k)], color = small, fontSize = (label - 4).sp, maxLines = 1, overflow = TextOverflow.Clip)
+        // Every square keeps the line, so that the rows of the month stay level.
+        if (sumoOn) {
+            val word = cell.sumo.firstOrNull()?.let { it.word(appLocale().language) + if (cell.sumo.size > 1) "＋" else "" }.orEmpty()
+            Text(word, color = if (inMonth) SkUi.color(SkRole.KOYOMI_SUMO) else small, fontSize = (label - 4).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+                textAlign = TextAlign.Center, modifier = if (word.isEmpty()) Modifier else Modifier.fillMaxWidth().clickable(onClick = onSumo))
+        }
     }
 }
 
-/** The sample of the UI page: the week of 春分 2026 — a holiday, a 節気, a Saturday, a Sunday, a first day of a month of 旧暦 — with one day as today, one chosen and one of another month. */
+/** The sample of the UI page: the week of 春分 2027 — a holiday, a 節気, a Saturday, a Sunday, days of 春場所 — with one day as today, one chosen and one of another month. */
 @Composable
 fun KoyomiPreview() {
     val context = LocalContext.current
     val table = remember { runCatching { Holidays.parse(context.assets.open("holidays_jp.tsv").bufferedReader().readText()) }.getOrDefault(emptyMap()) }
-    val week = remember(table) { List(7) { LocalDate.of(2026, 3, 15).plusDays(it.toLong()) }.map { Cell(it, Koyomi.kyureki(it), Koyomi.sekkiOn(it.toEpochDay()), Holidays.on(it, table)) } }
+    val week = remember(table) { List(7) { LocalDate.of(2027, 3, 20).plusDays(it.toLong()) }.map { Cell(it, Koyomi.kyureki(it), Koyomi.sekkiOn(it.toEpochDay()), Holidays.on(it, table)) } }
     Column {
-        Text("2026年3月", color = SkUi.color(SkRole.KOYOMI_TITLE), fontSize = (SkUi.size(SkSize.HEADING_SIZE) + 4).sp, fontWeight = FontWeight.Bold, fontFamily = headingFamily())
-        Row(Modifier.fillMaxWidth()) { week.forEachIndexed { i, cell -> DayCell(cell, inMonth = i != 0, isToday = i == 2, isChosen = i == 3, Modifier.weight(1f)) {} } }
+        Text("2027年3月", color = SkUi.color(SkRole.KOYOMI_TITLE), fontSize = (SkUi.size(SkSize.HEADING_SIZE) + 4).sp, fontWeight = FontWeight.Bold, fontFamily = headingFamily())
+        Row(Modifier.fillMaxWidth()) { week.forEachIndexed { i, cell -> DayCell(cell, inMonth = i != 0, isToday = i == 2, isChosen = i == 3, Modifier.weight(1f), sumoOn = true) {} } }
     }
 }

@@ -1,5 +1,91 @@
 # 白い熊 時間 — changelog
 
+## Unreleased
+
+### 白い熊 時間
+
+- 0.1.0+000: the version is 0.1.0 by 白い熊’s word; the counter starts again at +000.
+- 暦: the week begins on Monday. “First day of the week” on the UI page, section “Calendar”, sets
+  it back to Sunday.
+- 暦: a Sumō calendar. Every day of the six 本場所 is named as the old calendar of Sumō names it —
+  初場所初日, 初場所二日 … 初場所中日 … 初場所千秋楽 — and with them the day the 番付 is published
+  (初場所番付発表), the day the advance sale opens and the association’s other dated events. A
+  square of the month shows a short word in a colour of its own (role “Sumō”); a tap on it, or on
+  the row “Sumō” under the chosen day, opens a dialog with the reading and the description: the
+  tournament’s full name, the day of fifteen, the venue, first and last day, 番付発表 and the
+  advance sale. In Japanese, English and Czech. “Sumō calendar” on the UI page switches it off.
+- +001: the Sumō calendar is now built from the rows of the 日本相撲協会’s own monthly pages
+  (大相撲スケジュール, November 2026 to March 2027, as saved on 2026-12-13): 土俵祭 on the eve of
+  each tournament (初場所土俵祭), every stop of the winter tour (冬巡業：静岡市) with venue, contact
+  and telephone, and the other entries under the names the association gives them. Behind them
+  stand the tournaments of 2027 and 2028 from its 年間日程表. An entry with a page of its own has
+  a pill “Open the page” in its dialog.
+- +001: “Update the Sumō calendar” on the UI page, section “Calendar”, downloads those monthly
+  pages on the device — from last month on, as far as the site leads — and puts their rows in
+  place of the carried ones, month by month; what was downloaded is kept in the app’s own files.
+  For this the app now holds the permission to use the network (`INTERNET`); nothing else in the
+  app uses it.
+- +002: “Sumō” is written with a capital letter everywhere, in English and in Czech (“Sumó”).
+- +003: the tab bar no longer scrolls sideways: tabs that do not fit go on to a further row, so
+  that every tab is in sight. A long press still lifts a tab, now across the rows.
+- +003: a tab of its own for Sumō (大相撲): a month with a short word for every entry in its day’s
+  square, and under it the month’s entries in full, each opening its description; “Today” and
+  “Update the Sumō calendar” above the month. 暦 keeps its Sumō line.
+- +003: a new tab, the Czech „Pracovní kalendář“, in the form printed in the Czech Republic: a
+  year, month by month — the weeks from Monday with their number and their working days, the
+  three dekády (numbered 1 to 36 through the year), the month’s working days with the paid
+  holidays beside them (“20 +1*”) and its hours at 8 and at 7.5 hours a day, without and with the
+  paid holidays; after every third month the quarter; under the year its totals and the table of
+  hours for one to nine days. One, two or three months side by side, as the screen allows.
+  Checked against a printed calendar for 2027 (252 working days, 2016 / 1890 hours, 2088 / 1957.5
+  with the paid holidays).
+- +003: a new tab, Svátky: a month of the Czech calendar with whose name day each day is and the
+  thirteen public holidays marked in a colour of their own (role “Czech holiday”); under it the
+  chosen day, and the whole year as a list that folds by month. A holiday opens a description:
+  its name, whether it is a state holiday or another day off, and what it marks. The name days
+  are those of the Czech Wikipedia’s calendar (CC BY-SA 4.0); the holidays follow zákon
+  č. 245/2000 Sb., Good Friday from 2016.
+- +003: a tap on a holiday in the Pracovní kalendář opens that day in Svátky.
+- +004: Svátky: the twenty významné dny of the law — working days such as Den památky Jana
+  Palacha — are in, each from the day the law named it, marked apart from the holidays: a ◆ in a
+  colour of its own (role “Czech significant day”) in the month, a line of their own in the list
+  and under the chosen day, and a description behind a tap. The list under the month is closer
+  set, and no date breaks over two lines any more; the same in the list of the Sumō tab.
+- +005: the Sumō download failed on the Mate XT with “Trust anchor for certification path not
+  found”: the site’s certificate leads to “GlobalSign Root R46”, which that system does not
+  carry. The app now brings that root along, for `sumo.or.jp` only.
+- +005: the Czech calendars go from year to year: the arrows of the Pracovní kalendář read “Year
+  before” and “Year after” (they read as month arrows), and the list of Svátky has the same two
+  arrows beside its year.
+- +006: the Sumō download reached the site in +005 but took one month’s page for several — every
+  entry of December came three times and more — and ran through thirty requests before the
+  screen moved. It now reads from each page which month it is of (where its two arrows lead),
+  takes no month twice, stops as soon as the site does not go on, follows the arrows with the
+  session cookie and the page it came from as a reader does, and takes every entry once. The
+  toast names the months it read. What +005 stored is dropped.
+- +007: the Sumō download of +006 read November 2026 only: it looked for the page’s arrows in a
+  form the site does not write, and so thought the first page the last. It no longer follows
+  arrows at all: it asks for each month by its own address, from last month on, until the
+  association has no page for one — an error, a page sent elsewhere, an empty one, another
+  month’s page or one read already ends it — fourteen months at most.
+- +008: the downloaded Sumō calendar travels in Export / Import, with “The app’s own state”: an
+  entry “`sumo.tsv`” beside “`app.json`”. On import only lines that read as rows are taken.
+- +009: the cog of the tab bar stands in the top row, not the bottom one.
+- +010: Sumō entries have a name in English and Czech too — “Hatsu basho: day 1, the opening
+  day”, „Hacu bašo: 1. den, zahajovací“, “Winter tour: 始良市” — in the list, the squares, the
+  rows of 暦 and the dialog, which keeps the Japanese name and its reading under the translated
+  one. A town or a person’s name stays as the association writes it. Japanese is unchanged.
+- +011: the cog takes room in the top row of the tab bar only; the rows under it run the whole
+  width.
+- +012: the wording of the Sumō calendar as 白い熊 corrected it: 土俵祭 is the “dohyō blessing”,
+  „posvěcení dohjó“ (“Dohyō”, „Dohjó“ in the squares), a 巡業 is a „turné“ in Czech, the halls
+  stand in “Tōkyō” and “Ōsaka” („Tókjó“), the association is the “Japan Sumō Association”, and
+  „Velké Sumó“ has its capital.
+- +013: the same spelling in the world clock: “Tōkyō”, “Ōsaka”, “Kyōto”, “Kōbe”, “Kitakyūshū”,
+  “Higashiōsaka”, “Kōchi” and “Kōfu” in English, „Tókjó“, „Ósaka“, „Kjóto“ … in Czech — in the
+  city search, on the map and the globe, and in clocks already set. A search for the plain
+  spelling still finds them.
+
 ## 0.0.1+002 — 2026-12-12
 
 ### 白い熊 時間

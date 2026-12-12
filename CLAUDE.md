@@ -27,7 +27,7 @@ starting a stage. It is delivered in six stages; `CHANGELOG-shiroikuma.md` says 
 ## Version and build
 
 - `gradle.properties` holds `APP_VERSION` (ours; it changes only when 白い熊 authorises it,
-  never with a stage of the plan — it is `0.0.1` since 2026-12-12; the first release was `0.0.0+031`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
+  never with a stage of the plan — it is `0.1.0` since 2026-12-12, after `0.0.1` earlier that day; the first release was `0.0.0+031`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
   `APP_VERSION` rises) and `FORK_VERSION_CODE` (a plain number, one higher per build, never reset).
 - Build, sign, copy to `~/tmp` and raise the counters:
   `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew buildFork < /dev/null`
@@ -67,3 +67,8 @@ Packages appear with the stage that needs them.
   lives in the preferences file `shiroikuma_jikan`; the theme's in `shiroikuma_ui`. Both travel
   in Export / Import.
 - No file written on the phone ends in `.log`.
+- **The network is used for one thing only**: the Sumō calendar downloads the 日本相撲協会's
+  monthly pages (`sumo.or.jp/IrohaEventSchedule/index/YYYY-MM`) when 白い熊 asks for it on the UI
+  page (`ui/koyomi/SumoStore.kt`). The rows the app carries are `koyomi/SumoRows.kt`, generated
+  from saved pages by `.scratch/sumo/rows.py`; the site turns away requests from the PC, so new
+  pages come as files 白い熊 saves in a browser.

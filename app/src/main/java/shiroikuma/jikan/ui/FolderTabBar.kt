@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -44,6 +42,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -61,10 +61,10 @@ import shiroikuma.jikan.sk.skIconSize
 private val LEAN = 10.dp
 
 /**
- * The tab bar: paper tabs standing on one line, each as wide as its icon and label, scrolling
- * sideways when they do not fit. The open tab stands in front and the line breaks under it. A tap
- * opens a tab; a long press lifts it, and the tabs reorder live under the finger. The gear at the
- * right end, which does not scroll, opens the UI page.
+ * The tab bar: paper tabs standing on a line, each as wide as its icon and label; those that do
+ * not fit go on to a further line, so that every tab is in sight. The open tab stands in front
+ * and the line breaks under it. A tap opens a tab; a long press lifts it, and the tabs reorder
+ * live under the finger, across the lines. The gear at the right end opens the UI page.
  *
  * With [preview] the bar is only drawn: nothing can be opened or moved.
  */
@@ -82,24 +82,24 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
     var slot by remember { mutableStateOf(Offset.Zero) }
     val bounds = remember { HashMap<JikanTab, Rect>() }
     LaunchedEffect(incoming) { if (dragging == null) order = incoming }
+    // Where each line of tabs ends, from the top of the tabs.
+    var lines by remember { mutableStateOf(listOf<Int>()) }
 
     val line = SkUi.color(SkRole.TAB_INK)
     val frame = SkUi.dp(SkSize.TAB_FRAME)
     val labelSp = SkUi.size(SkSize.TAB_LABEL).sp
     val iconSize = skIconSize(labelSp)
 
-    Row(
+    Box(
         Modifier.fillMaxWidth().background(SkUi.color(SkRole.TAB_GROUND)).drawBehind {
-            // The line the tabs stand on; a tab behind redraws its own stretch, the open tab does not.
+            // The lines the tabs stand on, one under each row; a tab behind redraws its own stretch, the open tab does not.
             val w = frame.toPx()
-            if (w > 0f) drawLine(line, Offset(0f, size.height - w / 2), Offset(size.width, size.height - w / 2), w)
+            val top = TOP.toPx()
+            if (w > 0f) (lines.dropLast(1).map { top + it } + size.height).forEach { y -> drawLine(line, Offset(0f, y - w / 2), Offset(size.width, y - w / 2), w) }
         },
-        verticalAlignment = Alignment.Bottom,
     ) {
-        Row(
-            Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = 6.dp, end = 6.dp, top = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(-LEAN), verticalAlignment = Alignment.Bottom,
-        ) {
+        // The cog takes room in the top row only; the rows under it run the whole width.
+        TabRows(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = TOP), if (preview) 0.dp else 40.dp, { if (it != lines) lines = it }) {
             order.forEach { tab ->
                 key(tab) {
                     val front = tab == current
@@ -132,14 +132,14 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
                                             pointer += change.positionChange()
                                             change.consume()
                                             if ((pointer - place - grab).getDistance() > viewConfiguration.touchSlop) moved = true
-                                            if (moved) order = reordered(order, tab, pointer.x, bounds)
+                                            if (moved) order = reordered(order, tab, pointer, slot, bounds)
                                         }
                                         dragging = null
                                         if (moved) Tabs.storeVisibleOrder(order) else menu = tab
                                     }
                                 }
                             })
-                            .graphicsLayer { if (lifted) translationX = pointer.x - grab.x - slot.x }
+                            .graphicsLayer { if (lifted) { translationX = pointer.x - grab.x - slot.x; translationY = pointer.y - grab.y - slot.y } }
                             .drawBehind {
                                 val w = frame.toPx()
                                 val lean = LEAN.toPx()
@@ -181,18 +181,54 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
         if (!preview) {
             Icon(
                 Icons.Rounded.Settings, stringResource(R.string.sk_ui_title), tint = SkUi.color(SkRole.ICON_BUTTON),
-                modifier = Modifier.padding(end = 4.dp, bottom = 4.dp).clip(CircleShape).combinedClickable(onLongClick = onOpenUi, onClick = onOpenUi).padding(8.dp).size(24.dp),
+                // In the top row, at the right, however many rows there are.
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = TOP - 2.dp).clip(CircleShape).combinedClickable(onLongClick = onOpenUi, onClick = onOpenUi).padding(8.dp).size(24.dp),
             )
         }
     }
 }
 
-/** Where the dragged tab belongs with the finger at [x]: past the middle of a neighbour, it takes that neighbour's place. */
-private fun reordered(order: List<JikanTab>, tab: JikanTab, x: Float, bounds: Map<JikanTab, Rect>): List<JikanTab> {
+/** The room above the tabs. */
+private val TOP = 6.dp
+
+/** The tabs in rows: each row is filled from the left, neighbours overlapping by [LEAN], and a tab that does not fit begins the next row. The first row is shorter by [cog], the room of the cog at its right. [onRows] hears where each row ends. */
+@Composable
+private fun TabRows(modifier: Modifier, cog: androidx.compose.ui.unit.Dp, onRows: (List<Int>) -> Unit, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val overlap = LEAN.roundToPx()
+        val tabs = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val rows = ArrayList<MutableList<Placeable>>()
+        var x = 0
+        tabs.forEach { p ->
+            if (rows.isEmpty() || x + p.width > constraints.maxWidth - (if (rows.size == 1) cog.roundToPx() else 0)) { rows += ArrayList<Placeable>(); x = 0 }
+            rows.last() += p
+            x += p.width - overlap
+        }
+        val heights = rows.map { row -> row.maxOf { it.height } }
+        var sum = 0
+        onRows(heights.map { sum += it; sum })
+        layout(constraints.maxWidth, heights.sum()) {
+            var y = 0
+            rows.forEachIndexed { i, row ->
+                var px = 0
+                row.forEach { it.place(px, y + heights[i] - it.height); px += it.width - overlap }
+                y += heights[i]
+            }
+        }
+    }
+}
+
+/**
+ * Where the dragged tab belongs with the finger at [at]: on a neighbour of its own row it takes
+ * that neighbour's place once past its middle, on a tab of another row at once. [slot] is where
+ * the dragged tab lies in its row.
+ */
+private fun reordered(order: List<JikanTab>, tab: JikanTab, at: Offset, slot: Offset, bounds: Map<JikanTab, Rect>): List<JikanTab> {
     val from = order.indexOf(tab)
-    val target = order.firstOrNull { it != tab && bounds[it]?.let { b -> x >= b.left && x <= b.right } == true } ?: return order
+    val target = order.firstOrNull { it != tab && bounds[it]?.contains(at) == true } ?: return order
     val to = order.indexOf(target)
-    val middle = bounds.getValue(target).center.x
-    if (if (to > from) x < middle else x > middle) return order
+    val rect = bounds.getValue(target)
+    val sameRow = kotlin.math.abs(slot.y - rect.top) < rect.height / 2
+    if (sameRow && (if (to > from) at.x < rect.center.x else at.x > rect.center.x)) return order
     return order.toMutableList().apply { removeAt(from); add(to, tab) }
 }

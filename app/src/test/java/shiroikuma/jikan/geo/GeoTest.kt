@@ -14,7 +14,10 @@ class GeoTest {
     @Test fun citiesAreReadWithTheirNames() {
         assertTrue(cities.size > 30_000)
         val tokyo = cities.first { it.id == 1850147L }
-        assertEquals("Tokyo", tokyo.name); assertEquals("東京", tokyo.nameIn("ja")); assertEquals("Tokio", tokyo.nameIn("cs"))
+        assertEquals("Tōkyō", tokyo.name); assertEquals("東京", tokyo.nameIn("ja")); assertEquals("Tókjó", tokyo.nameIn("cs"))
+        // The plain spelling still finds it, and so does the old Czech one's beginning.
+        assertEquals(1850147L, Geo.search(cities, "tokyo").first().id)
+        assertEquals("Ōsaka", Geo.search(cities, "osaka").first().name)
         assertEquals("Asia/Tokyo", tokyo.zone)
         assertEquals("Praha", cities.first { it.id == 3067696L }.nameIn("cs"))
     }
@@ -33,7 +36,7 @@ class GeoTest {
     }
 
     @Test fun nearestCity() {
-        assertEquals("Kyoto", Geo.nearest(cities, 35.0, 135.76)?.name)
+        assertEquals("Kyōto", Geo.nearest(cities, 35.0, 135.76)?.name)
     }
 
     @Test fun shapesAreRead() {

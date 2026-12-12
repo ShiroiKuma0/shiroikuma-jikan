@@ -6,6 +6,9 @@ import androidx.compose.material.icons.rounded.AccessTimeFilled
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.SportsKabaddi
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Public
@@ -27,7 +30,10 @@ enum class JikanTab(val key: String, @StringRes val label: Int, val icon: ImageV
     KOYOMI("koyomi", R.string.tab_koyomi, Icons.Rounded.CalendarMonth, SkRole.TAB_ICON_KOYOMI),
     WADOKEI("wadokei", R.string.tab_wadokei, Icons.Rounded.Brightness4, SkRole.TAB_ICON_WADOKEI),
     SUNMOON("sunmoon", R.string.tab_sunmoon, Icons.Rounded.NightsStay, SkRole.TAB_ICON_SUNMOON),
-    TOOLS("tools", R.string.tab_tools, Icons.Rounded.Handyman, SkRole.TAB_ICON_TOOLS);
+    TOOLS("tools", R.string.tab_tools, Icons.Rounded.Handyman, SkRole.TAB_ICON_TOOLS),
+    SUMO("sumo", R.string.tab_sumo, Icons.Rounded.SportsKabaddi, SkRole.TAB_ICON_SUMO),
+    WORK("work", R.string.tab_work, Icons.Rounded.Work, SkRole.TAB_ICON_WORK),
+    SVATKY("svatky", R.string.tab_svatky, Icons.Rounded.Celebration, SkRole.TAB_ICON_SVATKY);
 
     val isClock: Boolean get() = this == BIG || this == STUDIO
 }

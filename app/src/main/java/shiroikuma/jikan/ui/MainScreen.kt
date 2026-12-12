@@ -39,6 +39,9 @@ fun MainScreen(bedside: Boolean, onBedside: (Boolean) -> Unit, onOpenUi: () -> U
                 JikanTab.STOPWATCH -> StopwatchScreen()
                 JikanTab.TOOLS -> shiroikuma.jikan.ui.tools.ToolsScreen()
                 JikanTab.KOYOMI -> shiroikuma.jikan.ui.koyomi.KoyomiScreen()
+                JikanTab.SUMO -> shiroikuma.jikan.ui.koyomi.SumoScreen()
+                JikanTab.WORK -> shiroikuma.jikan.ui.koyomi.WorkCalendarScreen()
+                JikanTab.SVATKY -> shiroikuma.jikan.ui.koyomi.SvatkyScreen()
                 JikanTab.WADOKEI -> shiroikuma.jikan.ui.sky.WadokeiScreen()
                 JikanTab.SUNMOON -> shiroikuma.jikan.ui.sky.SunMoonScreen()
                 JikanTab.STUDIO -> ClockSurface(studio = true, bedside = full, awakeKey = AppState.STUDIO_AWAKE) { onBedside(!full) }

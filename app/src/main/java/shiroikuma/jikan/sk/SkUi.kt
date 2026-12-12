@@ -114,6 +114,9 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     TAB_ICON_KOYOMI("tab_icon_koyomi", SkGroup.TABS, Sk.ORANGE, R.string.sk_role_tab_icon_koyomi),
     TAB_ICON_TOOLS("tab_icon_tools", SkGroup.TABS, Sk.GREEN, R.string.sk_role_tab_icon_tools),
     TAB_ICON_STOPWATCH("tab_icon_stopwatch", SkGroup.TABS, Sk.GREEN, R.string.sk_role_tab_icon_stopwatch),
+    TAB_ICON_SUMO("tab_icon_sumo", SkGroup.TABS, Sk.GREEN, R.string.sk_role_tab_icon_sumo),
+    TAB_ICON_WORK("tab_icon_work", SkGroup.TABS, Sk.LIGHT_BLUE, R.string.sk_role_tab_icon_work),
+    TAB_ICON_SVATKY("tab_icon_svatky", SkGroup.TABS, Sk.ROSE, R.string.sk_role_tab_icon_svatky),
 
     // World clock: the daylight bands, from night to high sun, and what is written on them
     BAND_NIGHT("band_night", SkGroup.WORLD, Sk.BLACK, R.string.sk_role_band_night),
@@ -196,6 +199,9 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     KOYOMI_SMALL("koyomi_small", SkGroup.KOYOMI, Sk.DIM_GOLD, R.string.sk_role_koyomi_small),
     KOYOMI_READING("koyomi_reading", SkGroup.KOYOMI, Sk.DIM_GOLD, R.string.sk_role_koyomi_reading),
     KOYOMI_SEKKI("koyomi_sekki", SkGroup.KOYOMI, Sk.ORANGE, R.string.sk_role_koyomi_sekki),
+    KOYOMI_SUMO("koyomi_sumo", SkGroup.KOYOMI, Sk.GREEN, R.string.sk_role_koyomi_sumo),
+    KOYOMI_CZ_HOLIDAY("koyomi_cz_holiday", SkGroup.KOYOMI, Sk.ROSE, R.string.sk_role_koyomi_cz_holiday),
+    KOYOMI_CZ_SIGNIFICANT("koyomi_cz_significant", SkGroup.KOYOMI, Sk.GREEN, R.string.sk_role_koyomi_cz_significant),
 
     // The alarm: its list, the days of its dialog, and the screen of a ringing alarm
     ALARM_NEXT("alarm_next", SkGroup.ALARM, Sk.YELLOW, R.string.sk_role_alarm_next),

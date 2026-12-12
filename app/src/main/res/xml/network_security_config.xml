@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sumo.or.jp's certificate leads to "GlobalSign Root R46", which older Android systems do not carry
+     (the Mate XT's does not). The app brings that root along, for that site only; everywhere else
+     the system's own roots hold. -->
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">sumo.or.jp</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/globalsign_root_r46" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

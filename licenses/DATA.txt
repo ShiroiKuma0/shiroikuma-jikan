@@ -15,3 +15,8 @@ eras_jp.tsv      list of 年号 after the Japanese Wikipedia, 元号一覧 (日�
 七十二候          readings after 国立天文台 暦Wiki; Japanese meanings after the Japanese Wikipedia, 七十二候,
                  English ones after the English Wikipedia, Japanese calendar — CC BY-SA 4.0
 十二直            Japanese meanings after the Japanese Wikipedia, 十二直 — CC BY-SA 4.0
+CzechNames.kt    Czech name days after the Czech Wikipedia, Jmeniny — CC BY-SA 4.0
+Czech.kt         holidays and významné dny after zákon č. 245/2000 Sb., with the days of effect as
+                 the Czech Wikipedia, Státní svátky Česka, lists them — CC BY-SA 4.0
+SumoRows.kt      the schedule of the 日本相撲協会 (大相撲スケジュール, 年間日程表), https://sumo.or.jp
+globalsign_root_r46.pem  the root certificate “GlobalSign Root R46”, as publicly distributed

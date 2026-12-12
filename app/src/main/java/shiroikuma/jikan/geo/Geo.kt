@@ -63,12 +63,26 @@ object Geo {
         }
     }
 
+    /**
+     * Japanese cities the source writes without their long vowels, by GeoNames id: the name with
+     * macrons for English, and the Czech transcription. The plain spelling stays what a search finds.
+     */
+    private val LONG_VOWELS: Map<Long, Pair<String, String>> = mapOf(
+        1850147L to ("Tōkyō" to "Tókjó"), 1853909L to ("Ōsaka" to "Ósaka"), 1859171L to ("Kōbe" to "Kóbe"), 1857910L to ("Kyōto" to "Kjóto"),
+        1859307L to ("Kitakyūshū" to "Kitakjúšú"), 1862752L to ("Higashiōsaka" to "Higašiósaka"), 1859146L to ("Kōchi" to "Kóči"), 1859100L to ("Kōfu" to "Kófu"))
+
+    /** The names of city [id] as the app writes them, or null where the source's own hold. */
+    fun longVowels(id: Long): Pair<String, String>? = LONG_VOWELS[id]
+
     /** Reads the city list, largest first. */
     fun readCities(gzip: InputStream): List<City> = BufferedReader(InputStreamReader(GZIPInputStream(gzip, 1 shl 16), Charsets.UTF_8)).useLines { lines ->
         lines.mapNotNull { line ->
             val c = line.split('\t')
             if (c.size < 10) null
-            else City(c[0].toLong(), c[1], c[2], c[3], c[4], c[5], c[6].toDouble(), c[7].toDouble(), c[8].toLongOrNull() ?: 0, c[9])
+            else {
+                val id = c[0].toLong(); val own = LONG_VOWELS[id]
+                City(id, own?.first ?: c[1], if (own != null && c[2].isEmpty()) c[1] else c[2], c[3], own?.second ?: c[4], c[5], c[6].toDouble(), c[7].toDouble(), c[8].toLongOrNull() ?: 0, c[9])
+            }
         }.toList()
     }
 

@@ -29,7 +29,8 @@ data class Clock(val id: Long, val name: String, val ja: String, val cs: String,
 
     companion object {
         fun of(city: City) = Clock(city.id, city.name, city.ja, city.cs, city.country, city.lat, city.lon, city.zone)
-        fun of(o: JSONObject) = Clock(o.optLong("id"), o.optString("name"), o.optString("ja"), o.optString("cs"), o.optString("cc"), o.optDouble("lat", 0.0), o.optDouble("lon", 0.0), o.optString("tz", "UTC"))
+        // A clock stored by an earlier build takes the names as the app writes them now.
+        fun of(o: JSONObject) = Clock(o.optLong("id"), shiroikuma.jikan.geo.Geo.longVowels(o.optLong("id"))?.first ?: o.optString("name"), o.optString("ja"), shiroikuma.jikan.geo.Geo.longVowels(o.optLong("id"))?.second ?: o.optString("cs"), o.optString("cc"), o.optDouble("lat", 0.0), o.optDouble("lon", 0.0), o.optString("tz", "UTC"))
     }
 }
 
@@ -55,7 +56,7 @@ object WorldStore {
     const val SHEET_LAST = "world_sheet_last"
 
     private val first = listOf(
-        Clock(1850147, "Tokyo", "東京", "Tokio", "JP", 35.6895, 139.6917, "Asia/Tokyo"),
+        Clock(1850147, "Tōkyō", "東京", "Tókjó", "JP", 35.6895, 139.6917, "Asia/Tokyo"),
         Clock(3067696, "Prague", "プラハ", "Praha", "CZ", 50.0880, 14.4208, "Europe/Prague"),
         Clock(2643743, "London", "ロンドン", "Londýn", "GB", 51.5085, -0.1257, "Europe/London"),
         Clock(5128581, "New York City", "ニューヨーク", "New York", "US", 40.7143, -74.0060, "America/New_York"),
