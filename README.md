@@ -6,11 +6,11 @@
 
 **Everything about date and time in one place, in black and yellow.**
 
-An Android app of its own, not a fork: a world clock with daylight bands, a map and a globe; clocks to look at; an alarm and a stopwatch; and the Japanese calendars — 和暦, 旧暦, 六曜, 干支, 二十四節気, 七十二候 and the unequal hours of 不定時法.
+An Android app of its own, not a fork: a world clock with daylight bands, a map and a globe; clocks to look at; an alarm and a stopwatch; the Japanese calendars — 和暦, 旧暦, 六曜, 干支, 二十四節気, 七十二候 and the unequal hours of 不定時法; a Sumō calendar; and the Czech working calendar and name days.
 
 App id `shiroikuma.jikan`. English, 日本語 and Čeština, all complete.
 
-**📥 Latest release: [`0.0.1+002`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
+**📥 Latest release: [`0.1.0+013`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
 
 </div>
 
@@ -30,11 +30,17 @@ Alarms that ring before the phone is first unlocked, in your own colours, with l
 
 The calendar arithmetic is checked against published tables — 国立天文台’s among them — in unit tests; what could not be checked is left out.
 
+## 🏯 大相撲 — the Sumō calendar
+Every day of the six tournaments under the name the old calendar of Sumō gives it — 初場所初日, 初場所二日 … 初場所中日 … 初場所千秋楽 — with 土俵祭, 番付発表, the advance sale, every stop of the tours and the 日本相撲協会’s other events. Each entry opens a description, in Japanese, English and Czech. The app carries the schedule known when it was built and fetches the association’s monthly pages when you ask it to — the one thing it uses the network for.
+
+## 🇨🇿 Pracovní kalendář and Svátky
+The Czech working calendar in the form it is printed in: weeks, dekády, working days and hours by month, quarter and year, for any year. Beside it the Czech name days, the public holidays and the významné dny, as a month and as a list of the whole year that folds by month.
+
 ## 🧰 Tools
 A time converter between your places, a date calculator, and countdowns that announce themselves.
 
 ## 🎨 Black and yellow, all of it settable
-Every colour, size and font is a role on the app’s own UI page, with a preview of each surface; the whole set travels in one export file. A 暦 widget for the home screen, and the app’s values offered read-only to other apps.
+Every colour, size and font is a role on the app’s own UI page, with a preview of each surface; the whole set travels in one export file. The tabs stand in rows, all in sight, and can be dragged into any order. A 暦 widget for the home screen, and the app’s values offered read-only to other apps.
 
 ---
 
