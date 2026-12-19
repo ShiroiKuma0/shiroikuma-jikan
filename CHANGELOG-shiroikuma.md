@@ -1,5 +1,49 @@
 # 白い熊 時間 — changelog
 
+## 0.1.1+008 — 2026-12-19
+
+### 白い熊 時間
+
+- 0.1.1+000: the version is 0.1.1 by 白い熊’s word; the counter starts again at +000.
+- +000: a new tab, “Set time” (時刻合わせ, Nastavení času). It shows the phone’s own time, date and
+  time zone, and sets them — made for a phone that has no mobile network to take the time from.
+  - The time zone is chosen from a belt of every offset in use, each with the time there, and
+    from the cities of the chosen offset; “Here” takes the zone of the nearest city, “Search”
+    looks through all cities.
+  - The date and the time are set on wheels, which run with the clock until one is touched.
+  - A line at the top — “Cancel” in red and “Set” — is faded until something is changed and
+    lights up then; the clock card says what will be set.
+  - The internet clock: the app asks four internet clocks for the time (SNTP) when the tab is
+    opened and on a tap, drops answers that stand apart, and shows how far the phone is off.
+    “Synchronise” sets the phone’s clock to it, measures again and corrects once more.
+  - The system clock and zone are set through Shizuku, with the shell’s `cmd alarm set-time` and
+    `cmd alarm set-timezone`, because an app may not set them itself. Without Shizuku, or
+    without its permission, the tab says so and offers the way to it.
+  - The colours of the tab are roles of a new section “Set time” on the UI page.
+- +000: the network is now used for two things: the Sumō calendar’s pages, and the internet
+  clocks of “Set time”.
+- +000: the city search of “Add a city” has the filter look: a magnifier, the number found beside
+  the number of all cities, and a cross that empties the field. Roles in a new section “Filters”.
+- +001: the tab bar takes at most a share of the screen’s height — “Tab bar: at most this much of
+  the screen height” on the UI page, 20 % at first. Where the tabs would need more rows than
+  that, they keep their labels, the rows become wider than the screen and are moved sideways
+  together; an arrow stands at each side where more tabs lie, and a tap on it moves the rows on.
+  The open tab is brought into sight.
+- +001: “Set time” fits itself to the height of the screen, so that the half-unfolded screen
+  shows the whole page without scrolling.
+- +002: the internet clock is a dashboard: a gauge with a hand — left of the middle the phone is
+  behind, right of it ahead; green up to half a second, orange up to five, red beyond — then four
+  framed figures (accuracy, number of servers, the last synchronisation, the difference then)
+  and the round button “Synchronise”. A tap on the gauge measures again. The wheels of date and
+  time have three rows.
+- +003: on the half-unfolded screen the right figures are narrower, and the gauge and
+  “Synchronise” larger; the card is as high as the gauge.
+- +004: on the folded screen “Cancel” is never cut short; the button beside it is named “Set all”.
+- +005, +006: on the folded screen the gauge has one large size with its scale written on it, and
+  “Synchronise” is as wide as its dial.
+- +007, +008: the hand of the gauge leaves the numbers of the scale readable: it breaks only
+  where it would cross a number, close around it.
+
 ## 0.1.0+013 — 2026-12-12
 
 ### 白い熊 時間
