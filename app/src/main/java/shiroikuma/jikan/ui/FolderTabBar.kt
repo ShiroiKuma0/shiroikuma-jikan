@@ -5,7 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -26,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -46,9 +57,13 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import shiroikuma.jikan.R
@@ -56,6 +71,8 @@ import shiroikuma.jikan.sk.SkRole
 import shiroikuma.jikan.sk.SkSize
 import shiroikuma.jikan.sk.SkUi
 import shiroikuma.jikan.sk.skIconSize
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** How far a tab's sides lean, and by how much neighbouring tabs overlap. */
 private val LEAN = 10.dp
@@ -66,10 +83,15 @@ private val LEAN = 10.dp
  * and the line breaks under it. A tap opens a tab; a long press lifts it, and the tabs reorder
  * live under the finger, across the lines. The gear at the right end opens the UI page.
  *
+ * The bar takes at most the share [SkSize.TAB_SHARE] of [room], the height of the screen it stands
+ * on. Where the tabs would need more lines than that, the lines grow wider than the screen instead
+ * and are moved sideways together, by a finger or by the arrow that stands at each side where
+ * more tabs lie; the open tab is brought into sight.
+ *
  * With [preview] the bar is only drawn: nothing can be opened or moved.
  */
 @Composable
-fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
+fun FolderTabBar(preview: Boolean = false, room: Dp = Dp.Unspecified, onOpenUi: () -> Unit) {
     val incoming = Tabs.visible()
     val current = Tabs.current()
     var order by remember { mutableStateOf(incoming) }
@@ -84,6 +106,33 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
     LaunchedEffect(incoming) { if (dragging == null) order = incoming }
     // Where each line of tabs ends, from the top of the tabs.
     var lines by remember { mutableStateOf(listOf<Int>()) }
+    // Sideways: how far the lines are moved, how far they can be, each tab's stretch in them, and the width in sight.
+    var scroll by remember { mutableFloatStateOf(0f) }
+    var extra by remember { mutableIntStateOf(0) }
+    var spans by remember { mutableStateOf(listOf<IntRange>()) }
+    var sight by remember { mutableIntStateOf(0) }
+    val scroller = rememberScrollableState { delta ->
+        val to = (scroll - delta).coerceIn(0f, extra.toFloat())
+        val used = scroll - to
+        scroll = to
+        used
+    }
+    val scope = rememberCoroutineScope()
+    val limit = if (preview || !room.isSpecified) Dp.Unspecified else room * (SkUi.size(SkSize.TAB_SHARE) / 100f) - TOP
+    val margin = with(LocalDensity.current) { 28.dp.toPx() }
+    LaunchedEffect(extra) { if (scroll > extra) scroll = extra.toFloat() }
+    // The open tab comes into sight when another is opened or the lines are laid anew; a finger may then move them away again.
+    LaunchedEffect(current, spans, extra, sight) {
+        val span = spans.getOrNull(order.indexOf(current))
+        if (span != null && extra > 0 && sight > 0 && dragging == null) {
+            val to = when {
+                span.first - margin < scroll -> span.first - margin
+                span.last + margin > scroll + sight -> span.last + margin - sight
+                else -> scroll
+            }.coerceIn(0f, extra.toFloat())
+            if (to != scroll) scroller.animateScrollBy(scroll - to)
+        }
+    }
 
     val line = SkUi.color(SkRole.TAB_INK)
     val frame = SkUi.dp(SkSize.TAB_FRAME)
@@ -91,7 +140,9 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
     val iconSize = skIconSize(labelSp)
 
     Box(
-        Modifier.fillMaxWidth().background(SkUi.color(SkRole.TAB_GROUND)).drawBehind {
+        Modifier.fillMaxWidth().background(SkUi.color(SkRole.TAB_GROUND))
+            .scrollable(scroller, Orientation.Horizontal, enabled = extra > 0 && dragging == null)
+            .drawBehind {
             // The lines the tabs stand on, one under each row; a tab behind redraws its own stretch, the open tab does not.
             val w = frame.toPx()
             val top = TOP.toPx()
@@ -99,7 +150,10 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
         },
     ) {
         // The cog takes room in the top row only; the rows under it run the whole width.
-        TabRows(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = TOP), if (preview) 0.dp else 40.dp, { if (it != lines) lines = it }) {
+        TabRows(
+            Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = TOP).onSizeChanged { sight = it.width }, if (preview) 0.dp else 40.dp, limit, { scroll },
+            { if (it != lines) lines = it }, { more, each -> if (more != extra) extra = more; if (each != spans) spans = each },
+        ) {
             order.forEach { tab ->
                 key(tab) {
                     val front = tab == current
@@ -178,11 +232,30 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
                 }
             }
         }
+        // An arrow at each side where more tabs lie, over the whole height of the lines; a tap moves them on.
+        if (extra > 0) Row(Modifier.matchParentSize().padding(top = TOP)) {
+            val ground = SkUi.color(SkRole.TAB_GROUND)
+            if (scroll > 0.5f) Box(
+                Modifier.fillMaxHeight().width(34.dp).background(Brush.horizontalGradient(listOf(ground, ground, ground.copy(alpha = 0f))))
+                    .clickable { scope.launch { scroller.animateScrollBy(sight * 0.8f) } },
+                contentAlignment = Alignment.CenterStart,
+            ) { Icon(Icons.Rounded.ChevronLeft, null, tint = line, modifier = Modifier.size(28.dp)) }
+            Spacer(Modifier.weight(1f))
+            // Clear of the cog: under it where there are two lines or more, beside it on a single one.
+            if (scroll < extra - 0.5f) Box(
+                Modifier.padding(top = if (lines.size > 1) 40.dp else 0.dp, end = if (lines.size > 1) 0.dp else 44.dp).fillMaxHeight().width(34.dp)
+                    .background(Brush.horizontalGradient(listOf(ground.copy(alpha = 0f), ground, ground)))
+                    .clickable { scope.launch { scroller.animateScrollBy(-sight * 0.8f) } },
+                contentAlignment = Alignment.CenterEnd,
+            ) { Icon(Icons.Rounded.ChevronRight, null, tint = line, modifier = Modifier.size(28.dp)) }
+        }
         if (!preview) {
             Icon(
                 Icons.Rounded.Settings, stringResource(R.string.sk_ui_title), tint = SkUi.color(SkRole.ICON_BUTTON),
-                // In the top row, at the right, however many rows there are.
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = TOP - 2.dp).clip(CircleShape).combinedClickable(onLongClick = onOpenUi, onClick = onOpenUi).padding(8.dp).size(24.dp),
+                // In the top row, at the right, however many rows there are; tabs moved sideways pass behind it.
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = TOP - 2.dp).clip(CircleShape)
+                    .then(if (extra > 0) Modifier.background(SkUi.color(SkRole.TAB_GROUND)) else Modifier)
+                    .combinedClickable(onLongClick = onOpenUi, onClick = onOpenUi).padding(8.dp).size(24.dp),
             )
         }
     }
@@ -191,26 +264,58 @@ fun FolderTabBar(preview: Boolean = false, onOpenUi: () -> Unit) {
 /** The room above the tabs. */
 private val TOP = 6.dp
 
-/** The tabs in rows: each row is filled from the left, neighbours overlapping by [LEAN], and a tab that does not fit begins the next row. The first row is shorter by [cog], the room of the cog at its right. [onRows] hears where each row ends. */
+/**
+ * The tabs in rows: each row is filled from the left, neighbours overlapping by [LEAN], and a tab that does not fit begins the next row.
+ * The first row is shorter by [cog], the room of the cog at its right. Rows that would stand higher than [limit] are not added: the
+ * rows are laid as wide as it takes to hold every tab in the rows there is room for, and stand moved to the left by [scroll].
+ * [onRows] hears where each row ends; [onSpans] how far the rows reach past the width, and each tab's stretch in them.
+ */
 @Composable
-private fun TabRows(modifier: Modifier, cog: androidx.compose.ui.unit.Dp, onRows: (List<Int>) -> Unit, content: @Composable () -> Unit) {
+private fun TabRows(modifier: Modifier, cog: Dp, limit: Dp, scroll: () -> Float, onRows: (List<Int>) -> Unit, onSpans: (Int, List<IntRange>) -> Unit, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val overlap = LEAN.roundToPx()
+        val cogPx = cog.roundToPx()
         val tabs = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val rows = ArrayList<MutableList<Placeable>>()
-        var x = 0
-        tabs.forEach { p ->
-            if (rows.isEmpty() || x + p.width > constraints.maxWidth - (if (rows.size == 1) cog.roundToPx() else 0)) { rows += ArrayList<Placeable>(); x = 0 }
-            rows.last() += p
-            x += p.width - overlap
+        fun rowsAt(width: Int): List<List<Placeable>> {
+            val rows = ArrayList<MutableList<Placeable>>()
+            var x = 0
+            tabs.forEach { p ->
+                if (rows.isEmpty() || x + p.width > width - (if (rows.size == 1) cogPx else 0)) { rows += ArrayList<Placeable>(); x = 0 }
+                rows.last() += p
+                x += p.width - overlap
+            }
+            return rows
         }
+        val tall = tabs.maxOfOrNull { it.height } ?: 0
+        val most = if (limit.isSpecified && tall > 0) (limit.roundToPx() / tall).coerceAtLeast(1) else Int.MAX_VALUE
+        var rows = rowsAt(constraints.maxWidth)
+        if (rows.size > most) {
+            // The narrowest width at which the tabs need no more rows than there is room for.
+            var low = constraints.maxWidth
+            var high = tabs.sumOf { it.width } + cogPx
+            while (low < high) {
+                val mid = (low + high) / 2
+                if (rowsAt(mid).size <= most) high = mid else low = mid + 1
+            }
+            rows = rowsAt(low)
+        }
+        val spans = ArrayList<IntRange>()
+        var reach = 0
+        rows.forEachIndexed { i, row ->
+            var px = 0
+            row.forEach { spans += px until px + it.width; px += it.width - overlap }
+            reach = maxOf(reach, px + overlap + (if (i == 0) cogPx else 0))
+        }
+        val more = (reach - constraints.maxWidth).coerceAtLeast(0)
+        onSpans(more, spans)
         val heights = rows.map { row -> row.maxOf { it.height } }
         var sum = 0
         onRows(heights.map { sum += it; sum })
         layout(constraints.maxWidth, heights.sum()) {
+            val moved = scroll().roundToInt().coerceIn(0, more)
             var y = 0
             rows.forEachIndexed { i, row ->
-                var px = 0
+                var px = -moved
                 row.forEach { it.place(px, y + heights[i] - it.height); px += it.width - overlap }
                 y += heights[i]
             }

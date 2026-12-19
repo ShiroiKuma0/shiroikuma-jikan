@@ -1,5 +1,7 @@
 package shiroikuma.jikan.sk
 
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -95,6 +97,7 @@ fun SkPill(
     enabled: Boolean = true,
     fillWidth: Boolean = false,
     textSize: TextUnit = SkUi.size(SkSize.LABEL_SIZE).sp,
+    centered: Boolean = false,
     onClick: () -> Unit,
 ) {
     val ink = SkUi.color(if (destructive) SkRole.PILL_DESTRUCTIVE else SkRole.PILL_TEXT)
@@ -109,6 +112,7 @@ fun SkPill(
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
     ) {
         if (icon != null) {
             Icon(icon, null, tint = iconTint ?: ink, modifier = Modifier.size(skIconSize(textSize)))
@@ -244,4 +248,41 @@ fun SkDivider(modifier: Modifier = Modifier, role: SkRole = SkRole.LIST_DIVIDER)
 fun SkSwatch(color: Color, size: Dp = 28.dp, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(6.dp)
     Box(modifier.size(size).clip(shape).background(color).border(1.25.dp, SkUi.color(SkRole.CHIP_FRAME), shape))
+}
+
+/**
+ * The search field over a list, in the filter look: a magnifier, the text, a cross that empties
+ * it, and at the right the count — [found] bold against [total] dim, or the total alone while
+ * nothing is typed. A count that is not known is left out.
+ */
+@Composable
+fun SkSearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, found: Int? = null, total: Int? = null) {
+    val shape = skPillShape()
+    val size = SkUi.size(SkSize.LABEL_SIZE).sp
+    val note = SkUi.size(SkSize.NOTE_SIZE).sp
+    androidx.compose.foundation.text.BasicTextField(
+        value, onChange, modifier, singleLine = true,
+        textStyle = androidx.compose.ui.text.TextStyle(color = SkUi.color(SkRole.FIELD_TEXT), fontSize = size),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(SkUi.color(SkRole.FIELD_TEXT)),
+        decorationBox = { inner ->
+            Row(Modifier.fillMaxWidth().border(SkUi.dp(SkSize.PILL_REGULAR), SkUi.color(SkRole.FIELD_FRAME), shape).padding(start = 12.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Search, null, tint = SkUi.color(SkRole.FILTER_ICON), modifier = Modifier.size(skIconSize(size)))
+                Spacer(Modifier.width(8.dp))
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(placeholder, color = SkUi.color(SkRole.TEXT_NOTE), fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    Icon(Icons.Rounded.Close, androidx.compose.ui.res.stringResource(shiroikuma.jikan.R.string.sk_filter_clear), tint = SkUi.color(SkRole.FILTER_CLEAR),
+                        modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(role = Role.Button) { onChange("") }.padding(4.dp).size(skIconSize(size)))
+                    Spacer(Modifier.width(4.dp))
+                }
+                if (value.isNotEmpty() && found != null && found >= 0) {
+                    Text(found.toString(), color = SkUi.color(SkRole.FILTER_FOUND), fontSize = size, fontWeight = FontWeight.Bold, maxLines = 1)
+                    if (total != null) Text(" / $total", color = SkUi.color(SkRole.FILTER_TOTAL), fontSize = note, maxLines = 1)
+                } else if (total != null) Text(total.toString(), color = SkUi.color(SkRole.FILTER_TOTAL), fontSize = note, maxLines = 1)
+            }
+        },
+    )
 }

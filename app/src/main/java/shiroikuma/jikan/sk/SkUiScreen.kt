@@ -44,6 +44,8 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Update
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Category
@@ -169,6 +171,8 @@ fun SkUiScreen(onBack: () -> Unit, onOpenAppSettings: (() -> Unit)?) {
         PageSection("koyomi", R.string.sk_ui_sec_koyomi, Icons.Rounded.CalendarMonth, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.koyomi.KoyomiPreview() }) { shiroikuma.jikan.ui.koyomi.KoyomiSettings(); GroupSection(SkGroup.KOYOMI) },
         PageSection("alarm", R.string.sk_ui_sec_alarm, Icons.Rounded.Alarm, SkRole.SEC_CONTROLS, preview = { shiroikuma.jikan.alarm.AlarmPreview() }) { shiroikuma.jikan.alarm.AlarmSettings(); GroupSection(SkGroup.ALARM) },
         PageSection("tools", R.string.sk_ui_sec_tools, Icons.Rounded.Handyman, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.tools.ToolsPreview() }) { GroupSection(SkGroup.TOOLS) },
+        PageSection("settime", R.string.sk_ui_sec_settime, Icons.Rounded.Update, SkRole.SEC_CONTROLS) { GroupSection(SkGroup.SETTIME) },
+        PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS) { GroupSection(SkGroup.FILTERS) },
         PageSection("widget", R.string.sk_ui_sec_widget, Icons.Rounded.Widgets, SkRole.SEC_REACH, preview = { shiroikuma.jikan.widget.WidgetPreview() }) { GroupSection(SkGroup.WIDGET) },
         PageSection("diagnostics", R.string.sk_ui_sec_diag, Icons.Rounded.BugReport, SkRole.SEC_WARN) { DiagSection() },
         PageSection("section_icons", R.string.sk_ui_sec_section_icons, Icons.Rounded.Category, SkRole.SEC_BASE, preview = { SectionIconsPreview() }) { GroupSection(SkGroup.SECTION_ICONS) },

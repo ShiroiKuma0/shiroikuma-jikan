@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.ui.graphics.vector.ImageVector
 import shiroikuma.jikan.R
 import shiroikuma.jikan.sk.SkRole
@@ -33,7 +34,8 @@ enum class JikanTab(val key: String, @StringRes val label: Int, val icon: ImageV
     TOOLS("tools", R.string.tab_tools, Icons.Rounded.Handyman, SkRole.TAB_ICON_TOOLS),
     SUMO("sumo", R.string.tab_sumo, Icons.Rounded.SportsKabaddi, SkRole.TAB_ICON_SUMO),
     WORK("work", R.string.tab_work, Icons.Rounded.Work, SkRole.TAB_ICON_WORK),
-    SVATKY("svatky", R.string.tab_svatky, Icons.Rounded.Celebration, SkRole.TAB_ICON_SVATKY);
+    SVATKY("svatky", R.string.tab_svatky, Icons.Rounded.Celebration, SkRole.TAB_ICON_SVATKY),
+    SETTIME("settime", R.string.tab_settime, Icons.Rounded.Update, SkRole.TAB_ICON_SETTIME);
 
     val isClock: Boolean get() = this == BIG || this == STUDIO
 }

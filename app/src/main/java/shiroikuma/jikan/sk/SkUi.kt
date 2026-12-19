@@ -15,7 +15,7 @@ import org.json.JSONObject
 import shiroikuma.jikan.R
 
 /** The sections of the UI page a role, a measure or a font is set in. */
-enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, TABS, WORLD, MAP, CLOCKS, WADOKEI, SKY, KOYOMI, ALARM, TOOLS, WIDGET, SECTION_ICONS }
+enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, TABS, WORLD, MAP, CLOCKS, WADOKEI, SKY, KOYOMI, ALARM, TOOLS, SETTIME, FILTERS, WIDGET, SECTION_ICONS }
 
 /**
  * The role table. The two primaries and the colours that carry a meaning are written in [Sk], once,
@@ -117,6 +117,29 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     TAB_ICON_SUMO("tab_icon_sumo", SkGroup.TABS, Sk.GREEN, R.string.sk_role_tab_icon_sumo),
     TAB_ICON_WORK("tab_icon_work", SkGroup.TABS, Sk.LIGHT_BLUE, R.string.sk_role_tab_icon_work),
     TAB_ICON_SVATKY("tab_icon_svatky", SkGroup.TABS, Sk.ROSE, R.string.sk_role_tab_icon_svatky),
+    TAB_ICON_SETTIME("tab_icon_settime", SkGroup.TABS, Sk.GREEN, R.string.sk_role_tab_icon_settime),
+
+    // Set time: the phone's own clock, the internet clock, and the three things that are set
+    SETTIME_CLOCK("settime_clock", SkGroup.SETTIME, Sk.YELLOW, R.string.sk_role_settime_clock),
+    SETTIME_SECONDS("settime_seconds", SkGroup.SETTIME, Sk.DARK_ACCENT, R.string.sk_role_settime_seconds),
+    SETTIME_CLOCK_FRAME("settime_clock_frame", SkGroup.SETTIME, Sk.YELLOW, R.string.sk_role_settime_clock_frame),
+    SETTIME_ZONE("settime_zone", SkGroup.SETTIME, Sk.HEAVY_BLUE, R.string.sk_role_settime_zone),
+    SETTIME_DATE("settime_date", SkGroup.SETTIME, Sk.ORANGE, R.string.sk_role_settime_date),
+    SETTIME_TIME("settime_time", SkGroup.SETTIME, Sk.GREEN, R.string.sk_role_settime_time),
+    SETTIME_NET("settime_net", SkGroup.SETTIME, Sk.LIGHT_BLUE, R.string.sk_role_settime_net),
+    SETTIME_SYNC("settime_sync", SkGroup.SETTIME, Sk.GREEN, R.string.sk_role_settime_sync),
+    SETTIME_EXACT("settime_exact", SkGroup.SETTIME, Sk.GREEN, R.string.sk_role_settime_exact),
+    SETTIME_OFF("settime_off", SkGroup.SETTIME, Sk.ORANGE, R.string.sk_role_settime_off),
+    SETTIME_FAR("settime_far", SkGroup.SETTIME, Sk.RED, R.string.sk_role_settime_far),
+    SETTIME_VALUE("settime_value", SkGroup.SETTIME, Sk.YELLOW, R.string.sk_role_settime_value),
+    SETTIME_BESIDE("settime_beside", SkGroup.SETTIME, Sk.SWITCH_OFF, R.string.sk_role_settime_beside),
+    SETTIME_CHANGED("settime_changed", SkGroup.SETTIME, Sk.WHITE, R.string.sk_role_settime_changed),
+
+    // Filters: the search field over a list
+    FILTER_ICON("filter_icon", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_icon),
+    FILTER_FOUND("filter_found", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_found),
+    FILTER_TOTAL("filter_total", SkGroup.FILTERS, Sk.DIM_GOLD, R.string.sk_role_filter_total),
+    FILTER_CLEAR("filter_clear", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_clear),
 
     // World clock: the daylight bands, from night to high sun, and what is written on them
     BAND_NIGHT("band_night", SkGroup.WORLD, Sk.BLACK, R.string.sk_role_band_night),
@@ -265,6 +288,7 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
 
     TAB_FRAME("tab_frame_width", SkGroup.TABS, 200, 0, 600, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_tab_frame),
     TAB_LABEL("tab_label_size", SkGroup.TABS, 15, 10, 28, 1, SkUnit.SP, R.string.sk_size_tab_label),
+    TAB_SHARE("tab_share", SkGroup.TABS, 20, 5, 60, 5, SkUnit.PERCENT, R.string.sk_size_tab_share),
 
     BAND_HEIGHT("band_height", SkGroup.WORLD, 96, 40, 160, 2, SkUnit.DP, R.string.sk_size_band_height),
 
@@ -297,6 +321,7 @@ object Sk {
     const val HEAVY_BLUE = 0xFF0066FF.toInt()
     const val ORANGE = 0xFFFF8000.toInt()
     const val ROSE = 0xFFFF3D7F.toInt()
+    const val WHITE = 0xFFFFFFFF.toInt()
 
     // The sky of a daylight band below the horizon and just above it, and the map at night.
     const val SKY_DEEP = 0xFF001650.toInt()

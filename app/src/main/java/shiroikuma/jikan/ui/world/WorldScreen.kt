@@ -415,7 +415,7 @@ private fun DetailDialog(clock: Clock, at: Long, onRemove: () -> Unit, onDismiss
 // ---------------------------------------------------------------- adding a city
 
 @SuppressLint("MissingPermission")
-private fun deviceLocation(context: Context, onResult: (Location?) -> Unit) {
+internal fun deviceLocation(context: Context, onResult: (Location?) -> Unit) {
     val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return onResult(null)
     val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
         ?: return onResult(null)
@@ -425,23 +425,59 @@ private fun deviceLocation(context: Context, onResult: (Location?) -> Unit) {
     }.onFailure { onResult(null) }
 }
 
+/**
+ * The search over the city list: the field in the filter look — magnifier, the count of what was
+ * found against all, a cross that empties it — and the cities found beneath, the largest first.
+ */
+@Composable
+internal fun CityPicker(height: androidx.compose.ui.unit.Dp = 260.dp, onPick: (City) -> Unit) {
+    val context = LocalContext.current
+    val locale = appLocale()
+    var query by remember { mutableStateOf("") }
+    var cities by remember { mutableStateOf<List<City>?>(null) }
+    LaunchedEffect(Unit) { cities = GeoData.cities(context) }
+    // The search runs beside the UI, and a new letter drops the search of the one before it; until an answer is in, the last one stays.
+    var results by remember { mutableStateOf<List<City>?>(null) }
+    var count by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(cities, query) {
+        val all = cities ?: return@LaunchedEffect
+        results = withContext(Dispatchers.Default) { Geo.search(all, query, 40) { isActive } }
+        // The count needs the whole list, so it follows the rows instead of holding them up.
+        count = if (query.isBlank()) null else withContext(Dispatchers.Default) { Geo.count(all, query) { isActive } }
+    }
+    val found = results
+    val now = remember { Instant.now() }
+    shiroikuma.jikan.sk.SkSearchField(query, { query = it }, stringResource(R.string.world_search_hint), Modifier.fillMaxWidth(), found = count, total = cities?.size)
+    Spacer(Modifier.height(6.dp))
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.fillMaxWidth().height(height).border(SkUi.dp(SkSize.DIALOG_FRAME), SkUi.color(SkRole.DIALOG_FRAME), shape).clip(shape).verticalScroll(rememberScrollState())) {
+        when {
+            found == null -> RowNote(stringResource(R.string.world_loading))
+            found.isEmpty() -> RowNote(stringResource(R.string.world_nothing_found))
+            else -> found.forEachIndexed { i, city ->
+                if (i > 0) SkDivider(Modifier.padding(horizontal = 10.dp))
+                Row(Modifier.fillMaxWidth().clickable { onPick(city) }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Place, null, tint = SkUi.color(SkRole.ICON_VIEW), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(city.nameIn(locale.language), color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = SkUi.size(SkSize.LABEL_SIZE).sp, maxLines = 1)
+                        Text(Locale("", city.country).getDisplayCountry(locale), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.NOTE_SIZE).sp, maxLines = 1)
+                    }
+                    val offset = runCatching { ZoneId.of(city.zone).rules.getOffset(now).totalSeconds }.getOrNull()
+                    if (offset != null) Text(utcOffset(offset), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.NOTE_SIZE).sp, maxLines = 1,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun AddDialog(clocks: List<Clock>, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val locale = appLocale()
     val scope = rememberCoroutineScope()
-    var query by remember { mutableStateOf("") }
-    var cities by remember { mutableStateOf<List<City>?>(null) }
     var manual by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { cities = GeoData.cities(context) }
-    // The search runs beside the UI, and a new letter drops the search of the one before it; until an answer is in, the last one stays.
-    var results by remember { mutableStateOf<List<City>?>(null) }
-    LaunchedEffect(cities, query) {
-        val all = cities ?: return@LaunchedEffect
-        results = withContext(Dispatchers.Default) { Geo.search(all, query, 40) { isActive } }
-    }
-    val found = results
-    val now = remember { Instant.now() }
 
     fun add(clock: Clock) { WorldStore.store(clocks + clock); onDismiss() }
 
@@ -467,29 +503,7 @@ private fun AddDialog(clocks: List<Clock>, onDismiss: () -> Unit) {
         onDismiss = onDismiss, title = stringResource(R.string.world_add), icon = Icons.Rounded.AddLocationAlt, iconTint = SkUi.color(SkRole.ICON_VIEW), wide = true,
         buttons = { SkPill(stringResource(R.string.sk_cancel), onClick = onDismiss) },
     ) {
-        SkField(query, { query = it }, stringResource(R.string.world_search_hint), Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
-        val shape = RoundedCornerShape(12.dp)
-        Column(Modifier.fillMaxWidth().height(260.dp).border(SkUi.dp(SkSize.DIALOG_FRAME), SkUi.color(SkRole.DIALOG_FRAME), shape).clip(shape).verticalScroll(rememberScrollState())) {
-            when {
-                found == null -> RowNote(stringResource(R.string.world_loading))
-                found.isEmpty() -> RowNote(stringResource(R.string.world_nothing_found))
-                else -> found.forEachIndexed { i, city ->
-                    if (i > 0) SkDivider(Modifier.padding(horizontal = 10.dp))
-                    Row(Modifier.fillMaxWidth().clickable { add(Clock.of(city)) }.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Place, null, tint = SkUi.color(SkRole.ICON_VIEW), modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(city.nameIn(locale.language), color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = SkUi.size(SkSize.LABEL_SIZE).sp, maxLines = 1)
-                            Text(Locale("", city.country).getDisplayCountry(locale), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.NOTE_SIZE).sp, maxLines = 1)
-                        }
-                        val offset = runCatching { ZoneId.of(city.zone).rules.getOffset(now).totalSeconds }.getOrNull()
-                        if (offset != null) Text(utcOffset(offset), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.NOTE_SIZE).sp, maxLines = 1,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
-                    }
-                }
-            }
-        }
+        CityPicker { add(Clock.of(it)) }
         Spacer(Modifier.height(8.dp))
         SkPill(stringResource(R.string.world_from_device), fillWidth = true, icon = Icons.Rounded.MyLocation, iconTint = SkUi.color(SkRole.ICON_CALL)) {
             val have = listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)

@@ -118,6 +118,18 @@ object Geo {
         return (starts + contains).take(limit)
     }
 
+    /** How many cities have [query] in a name, in any of the three languages. -1 once [wanted] says no. */
+    fun count(cities: List<City>, query: String, wanted: () -> Boolean = { true }): Int {
+        val q = fold(query)
+        if (q.isEmpty()) return cities.size
+        var n = 0
+        for ((i, c) in cities.withIndex()) {
+            if (i and 0x3FF == 0 && !wanted()) return -1
+            if (c.folded().any { it.contains(q) }) n++
+        }
+        return n
+    }
+
     /** The city nearest to a place, by distance on the sphere; null for an empty list. */
     fun nearest(cities: List<City>, lat: Double, lon: Double): City? {
         val k = cos(Math.toRadians(lat))

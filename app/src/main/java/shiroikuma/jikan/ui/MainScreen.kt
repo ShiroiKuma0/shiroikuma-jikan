@@ -2,6 +2,7 @@ package shiroikuma.jikan.ui
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
@@ -18,8 +19,10 @@ import androidx.compose.ui.Modifier
 fun MainScreen(bedside: Boolean, onBedside: (Boolean) -> Unit, onOpenUi: () -> Unit) {
     val tab = Tabs.current()
     val full = bedside && tab.isClock
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val room = maxHeight
     Column(Modifier.fillMaxSize()) {
-        if (!full) FolderTabBar(onOpenUi = onOpenUi)
+        if (!full) FolderTabBar(room = room, onOpenUi = onOpenUi)
         // A swipe sideways, where the open tab does not use it itself, opens the tab beside it.
         val swipe = if (full) Modifier else Modifier.pointerInput(tab) {
             var run = 0f
@@ -42,10 +45,12 @@ fun MainScreen(bedside: Boolean, onBedside: (Boolean) -> Unit, onOpenUi: () -> U
                 JikanTab.SUMO -> shiroikuma.jikan.ui.koyomi.SumoScreen()
                 JikanTab.WORK -> shiroikuma.jikan.ui.koyomi.WorkCalendarScreen()
                 JikanTab.SVATKY -> shiroikuma.jikan.ui.koyomi.SvatkyScreen()
+                JikanTab.SETTIME -> shiroikuma.jikan.ui.timeset.SetTimeScreen()
                 JikanTab.WADOKEI -> shiroikuma.jikan.ui.sky.WadokeiScreen()
                 JikanTab.SUNMOON -> shiroikuma.jikan.ui.sky.SunMoonScreen()
                 JikanTab.STUDIO -> ClockSurface(studio = true, bedside = full, awakeKey = AppState.STUDIO_AWAKE) { onBedside(!full) }
             }
         }
+    }
     }
 }

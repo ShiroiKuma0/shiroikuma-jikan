@@ -27,7 +27,7 @@ starting a stage. It is delivered in six stages; `CHANGELOG-shiroikuma.md` says 
 ## Version and build
 
 - `gradle.properties` holds `APP_VERSION` (ours; it changes only when 白い熊 authorises it,
-  never with a stage of the plan — it is `0.1.0` since 2026-12-12, after `0.0.1` earlier that day; the first release was `0.0.0+031`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
+  never with a stage of the plan — it is `0.1.1` since 2026-12-19, after `0.1.0` on 2026-12-12 and `0.0.1` earlier that day; the first release was `0.0.0+031`), `BUILD_NUMBER` (the `+NNN`, back to 0 whenever
   `APP_VERSION` rises) and `FORK_VERSION_CODE` (a plain number, one higher per build, never reset).
 - Build, sign, copy to `~/tmp` and raise the counters:
   `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew buildFork < /dev/null`
@@ -50,6 +50,7 @@ starting a stage. It is delivered in six stages; `CHANGELOG-shiroikuma.md` says 
 | `geo` | cities, coastlines, zone shapes, projections |
 | `ui` | the tab bar and one screen per tab |
 | `alarm`, `chime`, `widget`, `dream`, `diag` | alarm path, the hourly time signal, widgets, screensaver, diagnostics |
+| `timeset` | the internet clock (SNTP, unit-tested) and the setter of the system clock and zone through Shizuku; its screen is `ui/timeset` |
 
 Packages appear with the stage that needs them.
 
@@ -67,8 +68,17 @@ Packages appear with the stage that needs them.
   lives in the preferences file `shiroikuma_jikan`; the theme's in `shiroikuma_ui`. Both travel
   in Export / Import.
 - No file written on the phone ends in `.log`.
-- **The network is used for one thing only**: the Sumō calendar downloads the 日本相撲協会's
+- **The network is used for two things only.** The Sumō calendar downloads the 日本相撲協会's
   monthly pages (`sumo.or.jp/IrohaEventSchedule/index/YYYY-MM`) when 白い熊 asks for it on the UI
   page (`ui/koyomi/SumoStore.kt`). The rows the app carries are `koyomi/SumoRows.kt`, generated
   from saved pages by `.scratch/sumo/rows.py`; the site turns away requests from the PC, so new
-  pages come as files 白い熊 saves in a browser.
+  pages come as files 白い熊 saves in a browser. And the tab “Set time” asks internet clocks for
+  the time (SNTP, `timeset/Ntp.kt`): once when the tab is opened, and when 白い熊 taps the
+  difference or “Synchronise”.
+- **The system clock and zone are set through Shizuku** (`timeset/SystemClock.kt`): the shell's
+  `cmd alarm set-time` and `cmd alarm set-timezone`, which the Master has (Android 12, checked
+  2026-12-19). An app may not set them itself. Nothing is set before 白い熊 presses “Set” or
+  “Synchronise”.
+- **A search field over a list has the filter look** of the black-yellow-theme skill
+  (`SkSearchField`): magnifier, found / all, a cross that empties it. The app has no states,
+  filters or sort orders to narrow a list by, so it has no share bar, filter row or fold-under.
