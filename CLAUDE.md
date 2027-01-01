@@ -80,5 +80,8 @@ Packages appear with the stage that needs them.
   2026-12-19). An app may not set them itself. Nothing is set before 白い熊 presses “Set” or
   “Synchronise”.
 - **A search field over a list has the filter look** of the black-yellow-theme skill
-  (`SkSearchField`): magnifier, found / all, a cross that empties it. The app has no states,
-  filters or sort orders to narrow a list by, so it has no share bar, filter row or fold-under.
+  (`SkSearchField`): magnifier, found / all, a cross that empties it. Share bar, filter row and
+  fold-under (`SkFilters.kt`) stand only in the search of the file dialog; no other list of the
+  app has states, filters or sort orders to narrow it by.
+- **Files and directories are asked for through `SkFileChoice.kt` only**: the app's own dialog
+  with "All files access", else Android's picker. What is shared goes through `SkShare.open`.

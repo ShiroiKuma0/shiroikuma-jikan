@@ -1,8 +1,6 @@
 package shiroikuma.jikan.sk
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -58,14 +56,14 @@ internal fun newestBackup(again: Int = 0): Pair<String, Long>? {
     return newest
 }
 
-/** Opens the system's directory picker and keeps the directory chosen there. */
+/** The backup directory that is set; null while there is none. */
+private fun backupDirectory(): Uri? = SkUi.exportDir.takeIf { it.isNotBlank() }?.let(Uri::parse)
+
+/** Asks for the backup directory ([rememberDirectoryChoice]) and keeps the directory chosen there. */
 @Composable
 internal fun rememberDirectoryPicker(): () -> Unit {
     val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) runCatching { SkBackup.keep(context, uri) }
-    }
-    return { runCatching { picker.launch(SkUi.exportDir.takeIf { it.isNotBlank() }?.let(Uri::parse)) } }
+    return rememberDirectoryChoice(stringResource(R.string.sk_files_for_backup), ::backupDirectory) { uri -> runCatching { SkBackup.keep(context, uri) } }
 }
 
 /**
@@ -85,7 +83,7 @@ internal fun DirectoryBox(modifier: Modifier = Modifier, onPick: () -> Unit) {
         Column {
             Text(stringResource(R.string.sk_backup_dir_label), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSp())
             Text(
-                if (unset) stringResource(R.string.sk_backup_dir_unset) else SkBackup.directoryName(SkUi.exportDir),
+                if (unset) stringResource(R.string.sk_backup_dir_unset) else SkFiles.label(SkUi.exportDir),
                 color = SkUi.color(if (unset) SkRole.TEXT_UNSET else SkRole.TEXT_BODY),
                 fontSize = labelSp(), fontWeight = FontWeight.Bold,
             )
@@ -120,8 +118,7 @@ fun SkBackupPanel(onDismiss: () -> Unit, onFinished: () -> Unit) {
     fun selected() = ticked.filterValues { it }.keys.toSet()
     fun failed(title: Int, message: String) { outcome = Outcome(context.getString(title), message, success = false) }
 
-    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val importPicker = rememberFileChoice(SkFileKind.BACKUP, start = ::backupDirectory) { uri ->
         val take = selected()
         busy = true
         scope.launch {
@@ -151,7 +148,7 @@ fun SkBackupPanel(onDismiss: () -> Unit, onFinished: () -> Unit) {
             SkPill(stringResource(R.string.sk_cancel), enabled = !busy, onClick = onDismiss)
             SkPill(stringResource(R.string.sk_backup_import), enabled = !busy) {
                 if (selected().isEmpty()) failed(R.string.sk_backup_import_failed, context.getString(R.string.sk_backup_no_categories))
-                else runCatching { importPicker.launch(arrayOf("application/zip", "application/octet-stream")) }
+                else importPicker()
             }
             SkPill(stringResource(R.string.sk_backup_export), main = true, enabled = !busy) {
                 val take = selected()
@@ -159,6 +156,8 @@ fun SkBackupPanel(onDismiss: () -> Unit, onFinished: () -> Unit) {
                 when {
                     take.isEmpty() -> failed(R.string.sk_backup_export_failed, context.getString(R.string.sk_backup_no_categories))
                     dir.isBlank() -> failed(R.string.sk_backup_export_failed, context.getString(R.string.sk_backup_no_dir))
+                    // a path is of no use without the access: the directory is chosen again, in whichever way there is
+                    SkFiles.isPath(Uri.parse(dir)) && !SkFiles.allowed -> pickDirectory()
                     else -> {
                         busy = true
                         scope.launch {

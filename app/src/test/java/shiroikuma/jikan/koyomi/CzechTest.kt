@@ -23,6 +23,26 @@ class CzechTest {
         assertNotNull(Czech.holidays(2016)[Czech.easter(2016).minusDays(2)])
     }
 
+    // Zákon č. 223/2016 Sb. § 1 odst. 1 a 2, in force since 2016-10-01 (e-Sbírka, the version of 2019-11-21), and the
+    // releases of the Česká obchodní inspekce of 2025 and 2026, which name Velký pátek, 1 May and 17 November as open.
+    @Test fun shops() {
+        fun on(year: Int) = (0 until 366).map { LocalDate.of(year, 1, 1).plusDays(it.toLong()) }.filter { it.year == year }
+        assertEquals(listOf("2027-01-01", "2027-03-29", "2027-05-08", "2027-09-28", "2027-10-28", "2027-12-25", "2027-12-26"),
+            on(2027).filter { Czech.shops(it) == Czech.Shops.CLOSED }.map { it.toString() })
+        assertEquals(listOf("2027-12-24"), on(2027).filter { Czech.shops(it) == Czech.Shops.FROM_NOON }.map { it.toString() })
+        // days off on which the shops may open
+        listOf("2027-03-26", "2027-05-01", "2027-07-05", "2027-07-06", "2027-11-17").forEach { assertNull(it, Czech.shops(LocalDate.parse(it))) }
+        // Easter Monday moves
+        assertEquals(Czech.Shops.CLOSED, Czech.shops(LocalDate.of(2028, 4, 17)))
+        assertNull(Czech.shops(LocalDate.of(2028, 4, 14)))
+        // the law took effect on 1 October 2016
+        assertNull(Czech.shops(LocalDate.of(2016, 9, 28)))
+        assertEquals(Czech.Shops.CLOSED, Czech.shops(LocalDate.of(2016, 10, 28)))
+        assertNull(Czech.shops(LocalDate.of(2015, 12, 25)))
+        // every day the law names is a holiday
+        on(2027).filter { Czech.shops(it) != null }.forEach { assertNotNull(Czech.holiday(it)) }
+    }
+
     @Test fun months2027() {
         val days = (1..12).map { Czech.month(YearMonth.of(2027, it)) }
         assertEquals(listOf(20, 20, 21, 22, 21, 22, 20, 22, 21, 20, 21, 22), days.map { it.days })

@@ -22,7 +22,7 @@ fun MainScreen(bedside: Boolean, onBedside: (Boolean) -> Unit, onOpenUi: () -> U
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val room = maxHeight
     Column(Modifier.fillMaxSize()) {
-        if (!full) FolderTabBar(room = room, onOpenUi = onOpenUi)
+        if (!full) TabBar(room = room, onOpenUi = onOpenUi)
         // A swipe sideways, where the open tab does not use it itself, opens the tab beside it.
         val swipe = if (full) Modifier else Modifier.pointerInput(tab) {
             var run = 0f

@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- The app's own file dialog lists real directories; where this is refused, Android's picker comes instead. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <queries>
@@ -25,6 +27,26 @@
         <!-- Shizuku, through which the tab "Set time" sets the system clock and zone. -->
         <package android:name="shiroikuma.shizuku" />
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- The apps our own share dialog shows, and those that offer a place inside them as a direct target. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- Every app with a screen of its own, whose icon a pill of the share dialog can wear. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
     </queries>
 
     <application

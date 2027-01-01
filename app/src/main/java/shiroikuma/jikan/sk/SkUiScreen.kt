@@ -45,7 +45,10 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Handyman
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material.icons.rounded.Update
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Category
@@ -173,6 +176,7 @@ fun SkUiScreen(onBack: () -> Unit, onOpenAppSettings: (() -> Unit)?) {
         PageSection("tools", R.string.sk_ui_sec_tools, Icons.Rounded.Handyman, SkRole.SEC_BASE, preview = { shiroikuma.jikan.ui.tools.ToolsPreview() }) { GroupSection(SkGroup.TOOLS) },
         PageSection("settime", R.string.sk_ui_sec_settime, Icons.Rounded.Update, SkRole.SEC_CONTROLS) { GroupSection(SkGroup.SETTIME) },
         PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS) { GroupSection(SkGroup.FILTERS) },
+        PageSection("files", R.string.sk_ui_sec_files, Icons.Rounded.Folder, SkRole.SEC_REACH) { FilesSection() },
         PageSection("widget", R.string.sk_ui_sec_widget, Icons.Rounded.Widgets, SkRole.SEC_REACH, preview = { shiroikuma.jikan.widget.WidgetPreview() }) { GroupSection(SkGroup.WIDGET) },
         PageSection("diagnostics", R.string.sk_ui_sec_diag, Icons.Rounded.BugReport, SkRole.SEC_WARN) { DiagSection() },
         PageSection("section_icons", R.string.sk_ui_sec_section_icons, Icons.Rounded.Category, SkRole.SEC_BASE, preview = { SectionIconsPreview() }) { GroupSection(SkGroup.SECTION_ICONS) },
@@ -470,6 +474,26 @@ internal fun GroupSection(group: SkGroup, fonts: List<SkFont> = emptyList()) {
  * Export / Import: the backup directory, in the warning's red until one is set, the newest backup
  * there, and the pill that opens the panel.
  */
+/** The file dialog: whether the app may see all files, which it needs for it, the tag list of its search, and the dialog's colours. */
+@Composable
+private fun FilesSection() {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(SkFiles.allowed) }
+    val page = rememberAccessPage { allowed = it; if (it) SkUi.storeFilesRefused(false) }
+    if (SkFiles.askable) ActionRow(stringResource(R.string.sk_files_access), Icons.Rounded.Folder, SkRole.FILE_DIRECTORY,
+        description = stringResource(if (allowed) R.string.sk_files_access_on else R.string.sk_files_access_off), main = !allowed, opens = true) { page(context) }
+    // the tag list that all apps share: it lets the search of the file dialog find a tag by its other words
+    val list = SkTagStore.path; val notHere = stringResource(R.string.sk_tag_list_not_here)
+    val choose = rememberFileChoice(SkFileKind.ORG, start = { list.takeIf { it.isNotEmpty() }?.let { java.io.File(it).parentFile }?.let { Uri.fromFile(it) } }) { picked ->
+        val file = SkFiles.directory(picked)
+        if (file != null) SkTagStore.store(context, file.path) else SkToast.show(notHere)
+    }
+    ActionRow(stringResource(R.string.sk_tag_list), Icons.Rounded.Sell, SkRole.SEARCH_TAGS, description = list.ifEmpty { stringResource(R.string.sk_tag_list_none) }, opens = true) { choose() }
+    if (list.isNotEmpty()) ActionRow(stringResource(R.string.sk_tag_list_clear), Icons.Rounded.Close) { SkTagStore.store(context, "") }
+    RowNote(stringResource(R.string.sk_tag_list_note))
+    GroupSection(SkGroup.FILES)
+}
+
 @Composable
 private fun BackupSection() {
     var panel by remember { mutableStateOf(false) }

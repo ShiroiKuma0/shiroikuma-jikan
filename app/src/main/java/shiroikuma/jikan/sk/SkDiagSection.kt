@@ -1,8 +1,6 @@
 package shiroikuma.jikan.sk
 
 import android.content.Intent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -49,8 +47,7 @@ internal fun DiagSection() {
     val nothing = stringResource(R.string.sk_diag_nothing)
     val exportFailed = stringResource(R.string.sk_diag_export_failed)
     val noShare = stringResource(R.string.sk_diag_no_share)
-    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-        if (tree == null) return@rememberLauncherForActivityResult
+    val exportPicker = rememberDirectoryChoice(stringResource(R.string.sk_files_for_diag), Diag::exportStart) { tree ->
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { Diag.exportTo(app, tree) } }.getOrNull()
             SkToast.show(result?.let { context.getString(R.string.sk_diag_exported, it.second, it.first) } ?: exportFailed, long = true)
@@ -82,11 +79,11 @@ internal fun DiagSection() {
         onReset = { SkUi.storeDiagKeepDays(0) },
     ) { SkUi.storeDiagKeepDays(it) }
     ActionRow(stringResource(R.string.sk_diag_export), Icons.Rounded.SaveAlt, SkRole.ICON_SHARE, description = stringResource(R.string.sk_diag_export_note),
-        level = 2, main = true, opens = true, enabled = has) { runCatching { exportPicker.launch(Diag.exportStart()) } }
+        level = 2, main = true, opens = true, enabled = has) { exportPicker() }
     ActionRow(stringResource(R.string.sk_diag_share), Icons.Rounded.Share, SkRole.ICON_SHARE, description = stringResource(R.string.sk_diag_share_note),
         level = 2, opens = true, enabled = has) {
         val send = Diag.shareIntent(app)
-        if (send == null || runCatching { context.startActivity(Intent.createChooser(send, null)) }.isFailure) SkToast.show(noShare, long = true)
+        if (send == null) SkToast.show(noShare, long = true) else SkShare.open(context, send)
     }
     ActionRow(stringResource(R.string.sk_diag_purge), Icons.Rounded.DeleteForever, description = stringResource(R.string.sk_diag_purge_note),
         level = 2, destructive = true, enabled = has) { confirmPurge = true }

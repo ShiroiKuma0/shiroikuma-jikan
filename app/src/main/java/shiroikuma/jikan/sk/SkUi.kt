@@ -15,7 +15,7 @@ import org.json.JSONObject
 import shiroikuma.jikan.R
 
 /** The sections of the UI page a role, a measure or a font is set in. */
-enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, TABS, WORLD, MAP, CLOCKS, WADOKEI, SKY, KOYOMI, ALARM, TOOLS, SETTIME, FILTERS, WIDGET, SECTION_ICONS }
+enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, TOASTS, TABS, WORLD, MAP, CLOCKS, WADOKEI, SKY, KOYOMI, ALARM, TOOLS, SETTIME, FILTERS, FILES, WIDGET, SECTION_ICONS }
 
 /**
  * The role table. The two primaries and the colours that carry a meaning are written in [Sk], once,
@@ -37,6 +37,7 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     TEXT_UNSET("text_unset", SkGroup.TEXT, Sk.RED, R.string.sk_role_text_unset),
     FIELD_FRAME("field_frame", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_frame),
     FIELD_TEXT("field_text", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_text),
+    FIELD_CURSOR("field_cursor", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_cursor),
 
     // Buttons
     PILL_FRAME("pill_frame", SkGroup.BUTTONS, Sk.YELLOW, R.string.sk_role_pill_frame),
@@ -61,6 +62,12 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     DIALOG_FRAME("dialog_frame", SkGroup.DIALOGS, Sk.YELLOW, R.string.sk_role_dialog_frame),
     DIALOG_TITLE("dialog_title", SkGroup.DIALOGS, Sk.YELLOW, R.string.sk_role_dialog_title),
     DIALOG_TEXT("dialog_text", SkGroup.DIALOGS, Sk.YELLOW, R.string.sk_role_dialog_text),
+    SHARE_GRIP("share_grip", SkGroup.DIALOGS, Sk.YELLOW, R.string.sk_role_share_grip),
+    SHARE_LINE("share_line", SkGroup.DIALOGS, Sk.DARK_ACCENT, R.string.sk_role_share_line),
+    SHARE_TILE("share_tile", SkGroup.DIALOGS, Sk.DARK_ACCENT, R.string.sk_role_share_tile),
+    SHARE_CAUTION("share_caution", SkGroup.DIALOGS, Sk.ORANGE, R.string.sk_role_share_caution),
+    COUNT_TEXT("count_text", SkGroup.DIALOGS, Sk.DIM_GOLD, R.string.sk_role_count_text),
+    COUNT_GROUND("count_ground", SkGroup.DIALOGS, Sk.BLACK, R.string.sk_role_count_ground),
 
     // Menus
     MENU_GROUND("menu_ground", SkGroup.MENUS, Sk.BLACK, R.string.sk_role_menu_ground),
@@ -140,6 +147,39 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     FILTER_FOUND("filter_found", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_found),
     FILTER_TOTAL("filter_total", SkGroup.FILTERS, Sk.DIM_GOLD, R.string.sk_role_filter_total),
     FILTER_CLEAR("filter_clear", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_clear),
+    FILTER_ON("filter_on", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_on),
+    FILTER_OFF("filter_off", SkGroup.FILTERS, Sk.DARK_ACCENT, R.string.sk_role_filter_off),
+    FILTER_GLOW("filter_glow", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_glow),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_badge),
+    FILTER_COUNT("filter_count", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_count),
+
+    // The file dialog, its search and what the search found
+    FILE_SURROUND("file_surround", SkGroup.FILES, Sk.SURROUND, R.string.sk_role_file_surround),
+    FILE_SAVE("file_save", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_file_save),
+    FILE_OPEN("file_open", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_file_open),
+    FILE_DIRECTORY("file_directory", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_file_directory),
+    FILE_NAME("file_name", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_file_name),
+    FILE_BOX_FRAME("file_box_frame", SkGroup.FILES, Sk.DARK_ACCENT, R.string.sk_role_file_box_frame),
+    FILE_MARK("file_mark", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_mark),
+    FILE_BACK("file_back", SkGroup.FILES, Sk.SWITCH_OFF, R.string.sk_role_file_back),
+    FILE_TOOL("file_tool", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_tool),
+    FILE_ROW_LINE("file_row_line", SkGroup.FILES, Sk.ROW_LINE, R.string.sk_role_file_row_line),
+    FILE_GRIP("file_grip", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_grip),
+    SEARCH_NAME("search_name", SkGroup.FILES, Sk.ROSE, R.string.sk_role_search_name),
+    SEARCH_TAGS("search_tags", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_search_tags),
+    SEARCH_REGEX("search_regex", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_search_regex),
+    SEARCH_HOW("search_how", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_search_how),
+    FOUND_KINDS("found_kinds", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_found_kinds),
+    FOUND_CODES("found_codes", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_found_codes),
+    FOUND_YEARS("found_years", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_found_years),
+    FOUND_DIRECTORIES("found_directories", SkGroup.FILES, Sk.WHITE, R.string.sk_role_found_directories),
+    FOUND_PICTURES("found_pictures", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_found_pictures),
+    FOUND_VIDEOS("found_videos", SkGroup.FILES, Sk.ROSE, R.string.sk_role_found_videos),
+    FOUND_AUDIO("found_audio", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_found_audio),
+    FOUND_DOCUMENTS("found_documents", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_found_documents),
+    FOUND_ARCHIVES("found_archives", SkGroup.FILES, Sk.SWITCH_OFF, R.string.sk_role_found_archives),
+    FOUND_APPS("found_apps", SkGroup.FILES, Sk.RED, R.string.sk_role_found_apps),
+    FOUND_OTHER("found_other", SkGroup.FILES, Sk.GREY, R.string.sk_role_found_other),
 
     // World clock: the daylight bands, from night to high sun, and what is written on them
     BAND_NIGHT("band_night", SkGroup.WORLD, Sk.BLACK, R.string.sk_role_band_night),
@@ -225,6 +265,8 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     KOYOMI_SUMO("koyomi_sumo", SkGroup.KOYOMI, Sk.GREEN, R.string.sk_role_koyomi_sumo),
     KOYOMI_CZ_HOLIDAY("koyomi_cz_holiday", SkGroup.KOYOMI, Sk.ROSE, R.string.sk_role_koyomi_cz_holiday),
     KOYOMI_CZ_SIGNIFICANT("koyomi_cz_significant", SkGroup.KOYOMI, Sk.GREEN, R.string.sk_role_koyomi_cz_significant),
+    KOYOMI_CZ_SHOPS("koyomi_cz_shops", SkGroup.KOYOMI, Sk.LIGHT_RED, R.string.sk_role_koyomi_cz_shops),
+    KOYOMI_CZ_SHOPS_NOON("koyomi_cz_shops_noon", SkGroup.KOYOMI, Sk.ORANGE, R.string.sk_role_koyomi_cz_shops_noon),
 
     // The alarm: its list, the days of its dialog, and the screen of a ringing alarm
     ALARM_NEXT("alarm_next", SkGroup.ALARM, Sk.YELLOW, R.string.sk_role_alarm_next),
@@ -298,6 +340,15 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
 
     STUDIO_RING("studio_ring_width", SkGroup.CLOCKS, 5, 1, 12, 1, SkUnit.PERCENT, R.string.sk_size_studio_ring),
     BEDSIDE_LIGHT("bedside_light", SkGroup.CLOCKS, 35, 5, 100, 5, SkUnit.PERCENT, R.string.sk_size_bedside_light),
+
+    FILTER_ON_FRAME("filter_on_frame", SkGroup.FILTERS, 300, 50, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_on_frame),
+    FILTER_OFF_FRAME("filter_off_frame", SkGroup.FILTERS, 125, 50, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_off_frame),
+    FILTER_GLOW("filter_glow", SkGroup.FILTERS, 100, 0, 200, 10, SkUnit.PERCENT, R.string.sk_size_filter_glow),
+    FILTER_BAR("filter_bar", SkGroup.FILTERS, 6, 2, 24, 1, SkUnit.DP, R.string.sk_size_filter_bar),
+    FILTER_BAR_CHOSEN("filter_bar_chosen", SkGroup.FILTERS, 10, 2, 24, 1, SkUnit.DP, R.string.sk_size_filter_bar_chosen),
+    FILTER_DIM("filter_dim", SkGroup.FILTERS, 38, 10, 100, 2, SkUnit.PERCENT, R.string.sk_size_filter_dim),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, 18, 12, 32, 1, SkUnit.DP, R.string.sk_size_filter_badge),
+    FILTER_CHIP("filter_chip", SkGroup.FILTERS, 34, 24, 56, 1, SkUnit.DP, R.string.sk_size_filter_chip),
 }
 
 /** The settable fonts. A value is an id of [SkFonts]. */
@@ -316,12 +367,16 @@ object Sk {
     const val SWITCH_OFF = 0xFF8C8C00.toInt()
     const val SELECTED = 0xFF333300.toInt()
     const val RED = 0xFFFF0000.toInt()
+    const val LIGHT_RED = 0xFFFF7070.toInt()
     const val GREEN = 0xFF00A550.toInt()
     const val LIGHT_BLUE = 0xFF00B0FF.toInt()
     const val HEAVY_BLUE = 0xFF0066FF.toInt()
     const val ORANGE = 0xFFFF8000.toInt()
     const val ROSE = 0xFFFF3D7F.toInt()
     const val WHITE = 0xFFFFFFFF.toInt()
+    const val ROW_LINE = 0xFF4D4D00.toInt()
+    const val SURROUND = 0xB3000000.toInt()
+    const val GREY = 0xFF9E9E9E.toInt()
 
     // The sky of a daylight band below the horizon and just above it, and the map at night.
     const val SKY_DEEP = 0xFF001650.toInt()
@@ -350,7 +405,16 @@ object SkUi {
     const val LANGUAGE = "app_language"
     private const val EXPORT_DIR = "export_dir"
     private const val DIAG_KEEP_DAYS = "diag_keep_days"
+    private const val FILTERS = "filter_layout"
+    private const val FILES_REFUSED = "files_refused"
     private const val RECENT_MAX = 12
+
+    // The share dialog: the order of its pills, the hidden apps, the direct targets and what was changed on a pill.
+    const val SHARE_ORDER = "share_order"
+    const val SHARE_HIDDEN = "share_hidden"
+    const val SHARE_LINKS = "share_links"
+    const val SHARE_EDITS = "share_edits"
+    private val TEXTS = setOf(SHARE_ORDER, SHARE_HIDDEN, SHARE_LINKS, SHARE_EDITS)
 
     /** The longest the diagnostics are kept for when a limit is set; 0 keeps everything. */
     const val DIAG_KEEP_MAX = 90
@@ -382,6 +446,42 @@ object SkUi {
     /** For how many days recorded diagnostics are kept; 0 keeps everything. */
     var diagKeepDays by mutableIntStateOf(0)
         private set
+
+    /** Per screen with filters: their order, the pinned ones, and how the fold-under stands ([FilterLayout]). */
+    var filterLayout by mutableStateOf("")
+        private set
+
+    fun storeFilterLayout(encoded: String) {
+        filterLayout = encoded
+        prefs?.edit()?.putString(FILTERS, encoded)?.apply()
+    }
+
+    fun resetFilterLayout() {
+        filterLayout = ""
+        prefs?.edit()?.remove(FILTERS)?.apply()
+    }
+
+    /** Whether the access to all files was refused: Android's picker then comes without a question. A thing of this install, never in a backup. */
+    var filesRefused by mutableStateOf(false)
+        private set
+
+    fun storeFilesRefused(refused: Boolean) {
+        filesRefused = refused
+        prefs?.edit()?.putBoolean(FILES_REFUSED, refused)?.apply()
+    }
+
+    private val texts = mutableStateMapOf<String, String>()
+
+    /** One of the [TEXTS]; empty while it is not set. */
+    fun text(key: String): String = texts[key].orEmpty()
+
+    fun storeText(key: String, value: String) = storeTexts(mapOf(key to value))
+
+    /** Several that belong together, in one write. */
+    fun storeTexts(all: Map<String, String>) {
+        texts.putAll(all)
+        prefs?.edit()?.also { e -> all.forEach { (k, v) -> e.putString(k, v) } }?.apply()
+    }
 
     fun storeExportDir(tree: String) {
         exportDir = tree
@@ -441,6 +541,10 @@ object SkUi {
         openSections = csv(p.getString(OPEN, "")).toSet()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         diagKeepDays = p.getInt(DIAG_KEEP_DAYS, 0).coerceIn(0, DIAG_KEEP_MAX)
+        filterLayout = p.getString(FILTERS, "").orEmpty()
+        filesRefused = p.getBoolean(FILES_REFUSED, false)
+        texts.clear()
+        TEXTS.forEach { k -> p.getString(k, null)?.let { texts[k] = it } }
         revision++
     }
 
@@ -552,7 +656,8 @@ object SkUi {
         SkSize.entries.forEach { s -> "s_${s.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(s.min, s.max)) } else e.remove(k) } }
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         DIAG_KEEP_DAYS.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(0, DIAG_KEEP_MAX)) } ?: e.remove(k) }
-        listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
+        listOf(RECENT, ORDER, OPEN, LANGUAGE, FILTERS).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
+        TEXTS.forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) }
         e.commit()
         load()
     }

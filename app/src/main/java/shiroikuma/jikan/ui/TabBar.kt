@@ -91,7 +91,7 @@ private val LEAN = 10.dp
  * With [preview] the bar is only drawn: nothing can be opened or moved.
  */
 @Composable
-fun FolderTabBar(preview: Boolean = false, room: Dp = Dp.Unspecified, onOpenUi: () -> Unit) {
+fun TabBar(preview: Boolean = false, room: Dp = Dp.Unspecified, onOpenUi: () -> Unit) {
     val incoming = Tabs.visible()
     val current = Tabs.current()
     var order by remember { mutableStateOf(incoming) }

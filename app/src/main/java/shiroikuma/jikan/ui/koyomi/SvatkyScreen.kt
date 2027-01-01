@@ -51,6 +51,8 @@ import shiroikuma.jikan.sk.SkRole
 import shiroikuma.jikan.sk.SkSize
 import shiroikuma.jikan.sk.SkUi
 import shiroikuma.jikan.sk.ValueRow
+import shiroikuma.jikan.sk.rowIconGutter
+import shiroikuma.jikan.sk.skIndent
 import shiroikuma.jikan.ui.AppState
 import shiroikuma.jikan.ui.appLocale
 import shiroikuma.jikan.ui.headingFamily
@@ -75,6 +77,10 @@ internal fun CzechHolidayDialog(holiday: Czech.Holiday, onDismiss: () -> Unit) {
         if (language != "cs") Text(holiday.label(language), color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = label.sp, fontWeight = FontWeight.Bold)
         Text(if (language == "ja") JapaneseText.westernDate(holiday.date) else holiday.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)), color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = label.sp, modifier = Modifier.padding(top = 4.dp))
         Text(stringResource(kindOf(holiday)), color = SkUi.color(role), fontSize = label.sp, modifier = Modifier.padding(top = 4.dp))
+        if (!holiday.significant) Czech.shops(holiday.date)?.let {
+            ShopsLine(it, label, Modifier.padding(top = 4.dp), ground = SkRole.DIALOG_GROUND)
+            Text(stringResource(R.string.svatky_shops_law), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.NOTE_SIZE).sp)
+        }
         Text(holiday.note(language), color = SkUi.color(SkRole.DIALOG_TEXT), fontSize = label.sp, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -108,7 +114,7 @@ fun SvatkyScreen() {
         WeekdayLine(weekStart)
         MonthSquares(month, weekStart) { date, inMonth ->
             val holiday = Czech.holiday(date)
-            DaySquare(date, inMonth, date == today, date == chosen, if (holiday != null) SkRole.KOYOMI_CZ_HOLIDAY else dayRole(date.dayOfWeek, false), { chosen = date; if (!inMonth) month = YearMonth.from(date) }) {
+            DaySquare(date, inMonth, date == today, date == chosen, if (holiday != null) SkRole.KOYOMI_CZ_HOLIDAY else dayRole(date.dayOfWeek, false), { chosen = date; if (!inMonth) month = YearMonth.from(date) }, corner = shopsCorner(Czech.shops(date), inMonth, date == chosen)) {
                 Text(Czech.names(date).ifEmpty { holiday?.name.orEmpty() }, color = SkUi.color(if (!inMonth) SkRole.KOYOMI_OTHER else SkRole.KOYOMI_SMALL), fontSize = (label - 5).sp, lineHeight = (label - 3).sp,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 // A významný den is a working day: the number keeps its colour, a flag-coloured mark stands under the name.
@@ -120,6 +126,8 @@ fun SvatkyScreen() {
             color = SkUi.color(SkRole.KOYOMI_TITLE), fontSize = (SkUi.size(SkSize.HEADING_SIZE) + 2).sp, fontWeight = FontWeight.Bold, fontFamily = headingFamily())
         Czech.names(chosen).let { if (it.isNotEmpty()) ValueRow(stringResource(R.string.svatky_name_day), it, icon = Icons.Rounded.Face, tint = SkRole.ICON_CONTACT) }
         Czech.holiday(chosen)?.let { h -> ValueRow(stringResource(if (h.state) R.string.svatky_state else R.string.svatky_other), h.name + "  ›", icon = Icons.Rounded.Celebration, tint = SkRole.ICON_DELETE, onClick = { shown = h }) }
+        // What the law orders for the shops on that day, under the holiday and in line with it.
+        Czech.shops(chosen)?.let { ShopsLine(it, label, Modifier.padding(start = skIndent(1), top = 2.dp, bottom = 2.dp), gap = rowIconGutter() / 3, edge = rowIconGutter() / 1.5f) }
         Czech.significant(chosen)?.let { h -> ValueRow(stringResource(R.string.svatky_significant), h.name + "  ›", icon = Icons.Rounded.Flag, tint = SkRole.ICON_CALL, onClick = { shown = h }) }
 
         // The whole year of the month shown, a heading to a month; a tap on a heading folds or unfolds it.
@@ -153,6 +161,7 @@ fun SvatkyScreen() {
                     Column(Modifier.weight(1f)) {
                         Czech.names(date).let { if (it.isNotEmpty()) Text(it, color = SkUi.color(SkRole.LIST_PRIMARY), fontSize = label.sp, fontWeight = if (date == today) FontWeight.Bold else FontWeight.Normal) }
                         if (holiday != null) Text(holiday.name + "  ›", color = holidayInk, fontSize = (label - 1).sp, fontWeight = FontWeight.Bold)
+                        Czech.shops(date)?.let { ShopsLine(it, label - 2) }
                         if (significant != null) Text("◆ " + significant.name + "  ›", color = significantInk, fontSize = (label - 1).sp, modifier = if (holiday == null) Modifier else Modifier.clickable { shown = significant })
                     }
                 }

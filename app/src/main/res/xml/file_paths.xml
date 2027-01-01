@@ -2,4 +2,6 @@
 <!-- What may be handed to another app: the recorded diagnostics, when they are shared from the UI page. -->
 <paths>
     <external-files-path name="diag" path="diag/" />
+    <!-- A text handed to a place inside another app goes as a small file. -->
+    <cache-path name="share" path="share/" />
 </paths>

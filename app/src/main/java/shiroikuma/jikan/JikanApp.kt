@@ -16,6 +16,7 @@ class JikanApp : Application() {
     override fun onCreate() {
         super.onCreate()
         SkUi.init(this)
+        shiroikuma.jikan.sk.SkTagStore.load(this)
         AppState.init(this)
         // Asserted at every start: the system forgets the per-app language over a sideloaded update.
         if (SkUi.unlocked(this)) SkLanguage.reassert(this)

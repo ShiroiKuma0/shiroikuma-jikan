@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -98,6 +100,8 @@ fun SkPill(
     fillWidth: Boolean = false,
     textSize: TextUnit = SkUi.size(SkSize.LABEL_SIZE).sp,
     centered: Boolean = false,
+    /** Stands in the place of [icon], as it is, never tinted. */
+    picture: androidx.compose.ui.graphics.ImageBitmap? = null,
     onClick: () -> Unit,
 ) {
     val ink = SkUi.color(if (destructive) SkRole.PILL_DESTRUCTIVE else SkRole.PILL_TEXT)
@@ -114,8 +118,9 @@ fun SkPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
     ) {
-        if (icon != null) {
-            Icon(icon, null, tint = iconTint ?: ink, modifier = Modifier.size(skIconSize(textSize)))
+        if (picture != null || icon != null) {
+            val size = Modifier.size(skIconSize(textSize))
+            if (picture != null) androidx.compose.foundation.Image(picture, null, size) else if (icon != null) Icon(icon, null, tint = iconTint ?: ink, modifier = size)
             Spacer(Modifier.width(8.dp))
         }
         Text(
@@ -180,11 +185,19 @@ fun SkDialog(
     iconTint: Color? = null,
     wide: Boolean = false,
     warns: Boolean = false,
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
+    page: Boolean = false,
+    /** False where [content] scrolls by itself, a lazy list on a [page]. */
+    scrolls: Boolean = true,
     buttons: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = !wide)) {
-        SkDialogPanel(Modifier.then(if (wide) Modifier.padding(horizontal = 16.dp).widthIn(max = 560.dp) else Modifier), title, icon, iconTint, buttons, warns, content)
+    // [page]: a dialog the size of the page, for a long list that is leafed through; its buttons stay at the foot.
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = !wide && !page)) {
+        SkDialogPanel(
+            Modifier.then(if (page) Modifier.fillMaxSize().padding(6.dp) else if (wide) Modifier.padding(horizontal = 16.dp).widthIn(max = 560.dp) else Modifier),
+            title, icon, iconTint, buttons, warns, pinned, page, scrolls, content,
+        )
     }
 }
 
@@ -198,6 +211,9 @@ fun SkDialogPanel(
     iconTint: Color? = null,
     buttons: @Composable RowScope.() -> Unit,
     warns: Boolean = false,
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
+    page: Boolean = false,
+    scrolls: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // A dialog that reports a failure lends the warning's red to its frame and title.
@@ -208,7 +224,7 @@ fun SkDialogPanel(
     Column(
         modifier.fillMaxWidth().clip(shape).background(SkUi.color(SkRole.DIALOG_GROUND))
             .then(if (frame.value > 0f) Modifier.border(frame, edge, shape) else Modifier)
-            .padding(20.dp),
+            .padding(if (page) 14.dp else 20.dp),
     ) {
         if (title != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,7 +242,9 @@ fun SkDialogPanel(
             LocalContentColor provides SkUi.color(SkRole.DIALOG_TEXT),
             LocalTextStyle provides MaterialTheme.typography.bodyMedium.copy(color = SkUi.color(SkRole.DIALOG_TEXT)),
         ) {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
+            // What is pinned stays in sight above the part that scrolls.
+            pinned?.invoke(this@Column)
+            Column(Modifier.weight(1f, fill = page).then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier)) { content() }
         }
         Spacer(Modifier.height(16.dp))
         // Pills wrap under each other when a translation makes them too wide for one line.
@@ -285,4 +303,18 @@ fun SkSearchField(value: String, onChange: (String) -> Unit, placeholder: String
             }
         },
     )
+}
+
+/** A field to write in, in the theme's field roles. */
+@Composable
+fun SkTextField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, singleLine: Boolean = false, hint: String = "") {
+    val shape = RoundedCornerShape(10.dp)
+    Box(modifier.fillMaxWidth().border(SkUi.dp(SkSize.PILL_REGULAR), SkUi.color(SkRole.FIELD_FRAME), shape).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        if (value.isEmpty() && hint.isNotEmpty()) Text(hint, color = SkUi.color(SkRole.TEXT_NOTE), fontSize = SkUi.size(SkSize.LABEL_SIZE).sp)
+        androidx.compose.foundation.text.BasicTextField(
+            value, onChange, Modifier.fillMaxWidth().then(if (singleLine) Modifier else Modifier.heightIn(min = 72.dp)), singleLine = singleLine,
+            textStyle = androidx.compose.ui.text.TextStyle(color = SkUi.color(SkRole.FIELD_TEXT), fontSize = SkUi.size(SkSize.LABEL_SIZE).sp),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(SkUi.color(SkRole.FIELD_TEXT)),
+        )
+    }
 }

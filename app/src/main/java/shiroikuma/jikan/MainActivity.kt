@@ -37,9 +37,11 @@ import shiroikuma.jikan.ui.MainScreen
 import shiroikuma.jikan.ui.Tabs
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import shiroikuma.jikan.sk.SkFilesAtStart
 import shiroikuma.jikan.sk.SkLanguage
 import shiroikuma.jikan.sk.SkRole
 import shiroikuma.jikan.sk.SkTheme
+import shiroikuma.jikan.sk.SkShareHost
 import shiroikuma.jikan.sk.SkToastHost
 import shiroikuma.jikan.sk.SkUi
 import shiroikuma.jikan.sk.SkUiScreen
@@ -56,6 +58,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SkUi.init(this)
         AppState.init(this)
+        // A start by hand asks for the access to all files where it is missing: a new window, or the one brought back from the
+        // recent apps after the process had ended — not one turned or resized, and not a tap on the widget.
+        val fresh = !started; started = true
+        val byHand = (savedInstanceState == null || fresh) && intent?.getBooleanExtra(OPEN_KOYOMI, false) != true
         openAsked(intent)
         // The theme can only say black before any code runs; from here on the role decides.
         window.setBackgroundDrawable(ColorDrawable(SkUi.argb(SkRole.GROUND)))
@@ -99,6 +105,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Box(Modifier.fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars).background(navigation))
                     }
+                    SkFilesAtStart(byHand)
+                    SkShareHost()
                     SkToastHost(Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
                 }
             }
@@ -115,7 +123,11 @@ class MainActivity : ComponentActivity() {
     // A colour or the language may have changed: the widget is drawn anew when the app is left.
     override fun onStop() { super.onStop(); shiroikuma.jikan.widget.KoyomiWidget.updateAll(this) }
 
-    companion object { const val OPEN_KOYOMI = "open_koyomi" }
+    companion object {
+        const val OPEN_KOYOMI = "open_koyomi"
+        /** Whether this process has opened the window before. */
+        private var started = false
+    }
 
     /** A bar the window draws behind itself: nothing of the system's own over it, only its marks. */
     private fun barStyle(lightGround: Boolean): SystemBarStyle =

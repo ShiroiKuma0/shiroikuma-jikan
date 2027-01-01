@@ -72,6 +72,38 @@ object Czech {
 
     fun holiday(date: LocalDate): Holiday? = holidays(date.year)[date]
 
+    /** What the law orders for shops with a sales area over 200 m² on a holiday: closed all day, or from 12 o'clock on. */
+    enum class Shops { CLOSED, FROM_NOON }
+
+    /**
+     * One state of zákon č. 223/2016 Sb., o prodejní době v maloobchodě (§ 1): from [since] on, sale is forbidden on the
+     * days [closed] and, from 12.00 to 24.00, on the days [fromNoon]. A day is "MM-dd", or "easter+1" for one counted
+     * from Easter Sunday.
+     */
+    private class ShopLaw(val since: LocalDate, val closed: Set<String>, val fromNoon: Set<String>)
+
+    /**
+     * The states of the law, the oldest first. An amendment is one more row with the day it takes effect; a repeal is a
+     * row with two empty sets. Whether the law changed shows in its history:
+     * https://e-sbirka.gov.cz/sbr-cache/dokumenty-sbirky/%2Fsb%2F2016%2F223/historie (read 2026-12-31: the version of
+     * 2019-11-21 is in force; sněmovní tisky 129, a repeal, and 243, five more days, were pending).
+     */
+    private val SHOP_LAWS = listOf(
+        ShopLaw(LocalDate.of(2016, 10, 1), setOf("01-01", "easter+1", "05-08", "09-28", "10-28", "12-25", "12-26"), setOf("12-24")),
+    )
+
+    /** What the law orders for the shops on [date]; null where it orders nothing, and before it took effect. */
+    fun shops(date: LocalDate): Shops? {
+        val law = SHOP_LAWS.lastOrNull { !date.isBefore(it.since) } ?: return null
+        val fromEaster = java.time.temporal.ChronoUnit.DAYS.between(easter(date.year), date)
+        val keys = listOf("%02d-%02d".format(date.monthValue, date.dayOfMonth), "easter%+d".format(fromEaster))
+        return when {
+            keys.any { it in law.closed } -> Shops.CLOSED
+            keys.any { it in law.fromNoon } -> Shops.FROM_NOON
+            else -> null
+        }
+    }
+
     /** A významný den: month, day, name, the day the law made it one, and the rest as for a holiday. */
     private class S(val month: Int, val day: Int, val name: String, since: String, val en: String, val ja: String, val cs: String, val noteEn: String, val noteJa: String) { val since: LocalDate = LocalDate.parse(since) }
 

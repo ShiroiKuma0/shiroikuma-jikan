@@ -259,7 +259,7 @@ internal fun ToastPreview() = PreviewFrame {
 
 /** The tab bar itself, as the app draws it; a tap changes nothing here. */
 @Composable
-internal fun TabsPreview() = PreviewFrame(padding = 1.dp) { shiroikuma.jikan.ui.FolderTabBar(preview = true, onOpenUi = {}) }
+internal fun TabsPreview() = PreviewFrame(padding = 1.dp) { shiroikuma.jikan.ui.TabBar(preview = true, onOpenUi = {}) }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
