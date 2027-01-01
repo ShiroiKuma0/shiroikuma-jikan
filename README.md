@@ -10,7 +10,7 @@ An Android app of its own, not a fork: a world clock with daylight bands, a map 
 
 App id `shiroikuma.jikan`. English, 日本語 and Čeština, all complete.
 
-**📥 Latest release: [`0.1.1+008`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
+**📥 Latest release: [`0.1.1+012`](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases/latest)** — [all releases »](https://github.com/ShiroiKuma0/shiroikuma-jikan/releases)
 
 </div>
 
@@ -34,13 +34,16 @@ The calendar arithmetic is checked against published tables — 国立天文台�
 Every day of the six tournaments under the name the old calendar of Sumō gives it — 初場所初日, 初場所二日 … 初場所中日 … 初場所千秋楽 — with 土俵祭, 番付発表, the advance sale, every stop of the tours and the 日本相撲協会’s other events. Each entry opens a description, in Japanese, English and Czech. The app carries the schedule known when it was built and fetches the association’s monthly pages when you ask it to.
 
 ## 🇨🇿 Pracovní kalendář and Svátky
-The Czech working calendar in the form it is printed in: weeks, dekády, working days and hours by month, quarter and year, for any year. Beside it the Czech name days, the public holidays and the významné dny, as a month and as a list of the whole year that folds by month.
+The Czech working calendar in the form it is printed in: weeks, dekády, working days and hours by month, quarter and year, for any year. Beside it the Czech name days, the public holidays and the významné dny, as a month and as a list of the whole year that folds by month. A crossed-out basket marks the holidays on which the law closes the larger shops, and 24 December, when they close at noon.
 
 ## 🎯 時刻合わせ — set the time
 For a phone without a mobile network to take the time from. The page shows the phone’s time, date and zone and sets all three: the zone from a belt of offsets and their cities, the date and time on wheels. A gauge shows how far the phone is off against four internet clocks, to the millisecond, and one button puts it right. The system clock is set through [Shizuku](https://github.com/RikkaApps/Shizuku), since an app may not set it itself.
 
 ## 🧰 Tools
 A time converter between your places, a date calculator, and countdowns that announce themselves.
+
+## 📂 Its own file and share dialogs
+Backups, fonts and exports are chosen in the app’s own file dialog, with five looks, sorting, and a search by name, tags or regular expression. It needs “All files access”; without it the app uses Android’s picker. What is shared goes through the app’s own share dialog, whose targets can be ordered, renamed, recoloured and hidden.
 
 ## 🎨 Black and yellow, all of it settable
 Every colour, size and font is a role on the app’s own UI page, with a preview of each surface; the whole set travels in one export file. The tabs stand in rows and can be dragged into any order; where they would take too much of the screen, the rows are moved sideways. A 暦 widget for the home screen, and the app’s values offered read-only to other apps.

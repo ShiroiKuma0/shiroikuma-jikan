@@ -1,5 +1,44 @@
 # 白い熊 時間 — changelog
 
+## 0.1.1+012 — 2027-01-01
+
+### 白い熊 時間
+
+- +009: the source file and composable of the tab bar are renamed to “TabBar”; nothing visible.
+- +010: Svátky shows on which Czech public holidays the law closes the shops (No. 223/2016 Sb.,
+  shops over 200 m²). A crossed-out basket stands at the top right of the day in the month; on
+  24 December, when the shops close at 12 o’clock, it is orange with “12” under it. The list of
+  the year, the line under the chosen day and the holiday’s dialog have the basket too and say it
+  in words; the dialog also names the law and the shops that may stay open. Good Friday, 1 May, 5
+  and 6 July and 17 November carry no mark: the shops may open. Before October 2016, when the
+  law came into force, nothing is marked. Both colours are roles in the section “Calendar”.
+- +010: what the app shares (Diagnostics → Share) goes through the app’s own share dialog instead
+  of Android’s sheet: the apps as pills, which are held and moved into any order, hidden, or
+  edited — name, icon (a glyph, an app’s icon or a picture) and colours — and direct targets
+  inside other 白い熊 apps. The colour picker has sliders for red, green and blue with a live
+  preview.
+- +011: the app’s own file dialog, in place of Android’s picker, for the backup directory, the
+  import of a backup, the import of a font, the export of diagnostics and a picture for a share
+  pill. It lists real directories in five looks, sorts them, makes new ones, goes to the storages
+  and the places used last, and searches by name, by tags and by regular expression, with filters
+  over what was found.
+- +011: the file dialog needs “All files access”. The app asks for it at the start while it is
+  missing, and “Not now” leaves it until the next start; without it Android’s picker is used as
+  before. A new section “File dialog” on the UI page shows the state of the access and holds the
+  tag list and the colours.
+- +011: a share pill or a filter held with a still finger opens its menu or says what it does,
+  instead of acting; the icons in the editor of a share pill have a spoken name.
+- +012: the basket and the text beside it are light red instead of pure red, which was hard to
+  read on black. The basket is as tall as the day’s number and level with it, its stroke is
+  thicker and the text a little bolder.
+- +012: violet is no longer among the colours offered for a share pill, and the colours have a
+  spoken name.
+- +012: a mail with a fixed receiver can go to a direct target too, which gets its files, or
+  without files its text, and never the address.
+- +012: “All files access” is also asked for when the app is reopened from the recent apps after
+  it had ended.
+- +012: opening a picture remembers its own look of the file dialog and begins with tiles.
+
 ## 0.1.1+008 — 2026-12-19
 
 ### 白い熊 時間
